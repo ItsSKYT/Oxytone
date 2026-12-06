@@ -275,6 +275,12 @@ const ROWS: &[(&str, &str, &str, &str)] = &[
     ("Latin", "Latin", "Latin", "Latina"),
     (", ok. {} godz. {} min", ", about {} hr {} min", ", ca. {} Std. {} Min.", ", aprox. {} h {} min"),
     (", {} min {} s", ", {} min {} sec", ", {} Min. {} Sek.", ", {} min {} s"),
+    ("Wszystko", "All", "Alle", "Todo"),
+    ("Utwór", "Song", "Song", "Canción"),
+    ("Szukaj w Twojej bibliotece", "Search in Your Library", "In deiner Bibliothek suchen", "Buscar en Tu biblioteca"),
+    ("Alfabetycznie", "Alphabetical", "Alphabetisch", "Alfabético"),
+    ("Twórca", "Creator", "Ersteller", "Creador"),
+    ("Ostatnie", "Recents", "Kürzlich", "Recientes"),
     // ---- settings
     ("Wklej klucz API Soloist", "Paste your Soloist API key", "Soloist-API-Schlüssel einfügen", "Pega tu clave API de Soloist"),
     ("Zapisano. Odtwarzacz uruchomi się po zalogowaniu.", "Saved. The player will start after you log in.", "Gespeichert. Der Player startet nach der Anmeldung.", "Guardado. El reproductor se iniciará al iniciar sesión."),

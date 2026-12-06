@@ -94,6 +94,10 @@ pub struct Rustify {
     muted_from: Option<u16>,
     list_scroll: UniformListScrollHandle,
     _subs: Vec<Subscription>,
+    /// Sidebar library search ("Search in Your Library") and sort (0 recents, 1 A–Z, 2 creator).
+    lib_search: Entity<TextInput>,
+    lib_search_open: bool,
+    lib_sort: u8,
     _tasks: Vec<Task<()>>,
     solo_path: Entity<TextInput>,
     solo_key: Entity<TextInput>,
@@ -134,6 +138,8 @@ pub struct Rustify {
     drag_enabled: bool,
     /// Recent search queries, newest first.
     recent_searches: Vec<String>,
+    /// Search results filter: 0 all, 1 songs, 2 artists, 3 albums, 4 playlists, 5 podcasts.
+    search_filter: u8,
     /// Track ids present in one of the user's own playlists.
     in_playlist: HashSet<Str>,
     friends: Vec<FriendActivity>,
@@ -214,6 +220,8 @@ impl Rustify {
         });
 
         let filter_sub = cx.subscribe(&list_filter, |_, _, _: &InputEvent, cx| cx.notify());
+        let lib_search = cx.new(|cx| TextInput::new(crate::i18n::tr("Szukaj w Twojej bibliotece"), cx));
+        let lib_sub = cx.subscribe(&lib_search, |_, _, _: &InputEvent, cx| cx.notify());
         let pump = cx.spawn(async move |this, cx| {
             while let Some(ev) = events.next().await {
                 if this.update(cx, |this, cx| this.on_event(ev, cx)).is_err() {
@@ -284,7 +292,10 @@ impl Rustify {
             vol_bounds: Rc::new(Cell::new(None)),
             muted_from: None,
             list_scroll: UniformListScrollHandle::new(),
-            _subs: vec![sub, filter_sub],
+            _subs: vec![sub, filter_sub, lib_sub],
+            lib_search,
+            lib_search_open: false,
+            lib_sort: 0,
             _tasks: vec![pump, tick],
             solo_path,
             solo_key,
@@ -311,6 +322,7 @@ impl Rustify {
             delete_armed: None,
             drag_enabled: false,
             recent_searches: Vec::new(),
+            search_filter: 0,
             in_playlist: HashSet::new(),
             friends: Vec::new(),
             show_friends: false,
@@ -718,21 +730,32 @@ impl Rustify {
             _ => None,
         };
         let filter = self.lib_filter;
+        let q = self.lib_search.read(cx).content.trim().to_lowercase();
         let mut entries: Vec<Option<Card>> = Vec::new();
-        if filter.is_none() || filter == Some(CardKind::Playlist) {
+        let liked_name = crate::i18n::tr("Polubione utwory").to_lowercase();
+        if (filter.is_none() || filter == Some(CardKind::Playlist)) && (q.is_empty() || liked_name.contains(&q)) {
             entries.push(None); // Liked Songs
         }
         if let Some(lib) = lib {
-            entries.extend(
-                lib.playlists
-                    .iter()
-                    .chain(lib.albums.iter())
-                    .chain(lib.artists.iter())
-                    .chain(lib.shows.iter())
-                    .filter(|c| filter.is_none_or(|f| c.kind == f))
-                    .cloned()
-                    .map(Some),
-            );
+            let mut cards: Vec<Card> = lib
+                .playlists
+                .iter()
+                .chain(lib.albums.iter())
+                .chain(lib.artists.iter())
+                .chain(lib.shows.iter())
+                .filter(|c| filter.is_none_or(|f| c.kind == f))
+                .filter(|c| q.is_empty() || c.title.to_lowercase().contains(&q) || c.subtitle.to_lowercase().contains(&q))
+                .cloned()
+                .collect();
+            match self.lib_sort {
+                1 => cards.sort_by_key(|c| c.title.to_lowercase()),
+                2 => cards.sort_by(|a, b| {
+                    let creator = |c: &Card| c.subtitle.rsplit(" • ").next().unwrap_or("").to_lowercase();
+                    creator(a).cmp(&creator(b)).then(a.title.to_lowercase().cmp(&b.title.to_lowercase()))
+                }),
+                _ => {}
+            }
+            entries.extend(cards.into_iter().map(Some));
         }
         self.side_items = Arc::new(entries);
         let side_count = self.side_items.len();
@@ -820,6 +843,86 @@ impl Rustify {
                             .child(chip("chip-ar", crate::i18n::tr("Wykonawcy"), CardKind::Artist, cx))
                             .child(chip("chip-al", crate::i18n::tr("Albumy"), CardKind::Album, cx))
                             .child(chip("chip-sh", crate::i18n::tr("Podcasty"), CardKind::Show, cx))
+                    })
+                    .child({
+                        let sort_label = match self.lib_sort {
+                            1 => crate::i18n::tr("Alfabetycznie"),
+                            2 => crate::i18n::tr("Twórca"),
+                            _ => crate::i18n::tr("Ostatnie"),
+                        };
+                        let open = self.lib_search_open;
+                        let search = if open {
+                            div()
+                                .id("lib-search")
+                                .flex_1()
+                                .min_w_0()
+                                .h(px(32.))
+                                .px(px(8.))
+                                .flex()
+                                .items_center()
+                                .gap(px(8.))
+                                .rounded(px(4.))
+                                .bg(c(0x2a2a2a))
+                                .child(svg().path(Icon::search.path()).size(px(16.)).text_color(c(SUB)))
+                                .child(self.lib_search.clone())
+                                .child(
+                                    div()
+                                        .id("lib-search-close")
+                                        .cursor_pointer()
+                                        .child(svg().path(Icon::close.path()).size(px(14.)).text_color(c(SUB)))
+                                        .on_click(cx.listener(|this, _, _, cx| {
+                                            this.lib_search.update(cx, |i, cx| i.set_text("", cx));
+                                            this.lib_search_open = false;
+                                            cx.notify();
+                                        })),
+                                )
+                        } else {
+                            div()
+                                .id("lib-search")
+                                .size(px(32.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .rounded_full()
+                                .cursor_pointer()
+                                .hover(|s| s.bg(c(HOVER)))
+                                .child(svg().path(Icon::search.path()).size(px(18.)).text_color(c(SUB)))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.lib_search_open = true;
+                                    let fh = this.lib_search.read(cx).focus_handle(cx);
+                                    window.focus(&fh);
+                                    cx.notify();
+                                }))
+                        };
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(8.))
+                            .px(px(16.))
+                            .pb(px(6.))
+                            .child(search)
+                            .when(!open, |d| d.child(div().flex_1()))
+                            .child(
+                                div()
+                                    .id("lib-sort")
+                                    .flex_shrink_0()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(6.))
+                                    .px(px(6.))
+                                    .py(px(4.))
+                                    .rounded(px(4.))
+                                    .text_size(px(13.))
+                                    .text_color(c(SUB))
+                                    .cursor_pointer()
+                                    .hover(|s| s.text_color(c(TEXT)))
+                                    .child(sort_label)
+                                    .child(svg().path(Icon::queue.path()).size(px(16.)).text_color(c(SUB)))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.lib_sort = (this.lib_sort + 1) % 3;
+                                        cx.notify();
+                                    })),
+                            )
                     })
                     .child(side_list),
             )
@@ -1532,17 +1635,9 @@ impl Rustify {
         if empty_query {
             return self.render_browse(cx);
         }
+        // A query is typed but no results arrived yet.
         let Some(PageData::Search(s)) = self.pages.get(&Route::Search).cloned() else {
-            return div()
-                .size_full()
-                .flex()
-                .flex_col()
-                .items_center()
-                .justify_center()
-                .gap(px(8.))
-                .child(svg().path(Icon::search.path()).size(px(64.)).text_color(c(DIM)))
-                .child(div().text_color(c(SUB)).child(crate::i18n::tr("Wpisz nazwę utworu, wykonawcy, albumu lub playlisty")))
-                .into_any_element();
+            return Self::loading();
         };
         // Remember queries that produced results (also when typed without Enter).
         if !s.query.is_empty() && self.recent_searches.first().map(|r| r.as_str()) != Some(&*s.query) {
@@ -1551,44 +1646,168 @@ impl Rustify {
             self.recent_searches.insert(0, q);
             self.recent_searches.truncate(8);
         }
-        let mut page = self.scroll_page("search");
-        if let Some(top) = s.artists.first().cloned() {
-            let route = card_route(&top);
-            let cover = self.cover(&top.image, 96., true, Icon::person);
-            page = page.child(Self::section_title(crate::i18n::tr("Najlepszy wynik"))).child(
+        use crate::i18n::tr;
+        // ---- filter chips (like Spotify: All / Songs / Artists / Albums / Playlists / Podcasts)
+        let filters: [(u8, &'static str, bool); 6] = [
+            (0, tr("Wszystko"), true),
+            (1, tr("Utwory"), !s.tracks.is_empty()),
+            (2, tr("Wykonawcy"), !s.artists.is_empty()),
+            (3, tr("Albumy"), !s.albums.is_empty()),
+            (4, tr("Playlisty"), !s.playlists.is_empty()),
+            (5, tr("Podcasty"), !s.shows.is_empty()),
+        ];
+        let current = self.search_filter;
+        let chips = div().flex().flex_wrap().gap(px(8.)).mb(px(8.)).children(filters.iter().filter(|f| f.2).map(|&(id, label, _)| {
+            let on = id == current;
+            div()
+                .id(("search-filter", id as usize))
+                .px(px(14.))
+                .py(px(6.))
+                .rounded_full()
+                .text_size(px(14.))
+                .cursor_pointer()
+                .bg(c(if on { TEXT } else { 0x2a2a2a }))
+                .text_color(c(if on { BG } else { TEXT }))
+                .hover(move |s| if on { s } else { s.bg(c(0x3a3a3a)) })
+                .child(label)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.search_filter = id;
+                    cx.notify();
+                }))
+        }));
+        let mut page = self.scroll_page("search").child(chips);
+        match current {
+            1 => {
+                return page
+                    .child(self.render_track_section(ListSrc::Search, &s.tracks, usize::MAX, true, cx))
+                    .into_any_element();
+            }
+            2 | 3 | 4 | 5 => {
+                let (prefix, cards) = match current {
+                    2 => ("s-ar", &s.artists),
+                    3 => ("s-al", &s.albums),
+                    4 => ("s-pl", &s.playlists),
+                    _ => ("s-sh", &s.shows),
+                };
+                return page.child(self.render_cards(prefix, cards, None, cx)).into_any_element();
+            }
+            _ => {}
+        }
+
+        // ---- "All": top result on the left, first songs on the right
+        let q = s.query.to_lowercase();
+        let artist_first = s.artists.first().is_some_and(|a| a.title.to_lowercase() == q)
+            || s.tracks.first().is_none();
+        let top: Option<AnyElement> = if artist_first {
+            s.artists.first().cloned().map(|a| {
+                let route = card_route(&a);
+                let cover = self.cover(&a.image, 92., true, Icon::person);
+                let r2 = route.clone();
                 div()
                     .id("top-result")
-                    .w(px(420.))
+                    .group("top-result")
+                    .relative()
+                    .flex_1()
+                    .min_w(px(300.))
                     .p(px(20.))
                     .rounded(px(8.))
-                    .bg(c(ELEV))
-                    .hover(|s| s.bg(c(HOVER)))
+                    .bg(c(0x181818))
+                    .hover(|s| s.bg(c(0x282828)))
                     .cursor_pointer()
                     .flex()
                     .flex_col()
-                    .gap(px(12.))
+                    .gap(px(14.))
                     .child(cover)
-                    .child(div().text_size(px(28.)).font_weight(FontWeight::BOLD).child(top.title.to_string()))
-                    .child(div().text_color(c(SUB)).child(crate::i18n::tr("Wykonawca")))
-                    .on_click(cx.listener(move |this, _, _, cx| this.navigate(route.clone(), cx))),
-            );
-        }
-        if !s.tracks.is_empty() {
-            page = page
-                .child(Self::section_title(crate::i18n::tr("Utwory")))
-                .child(self.render_track_section(ListSrc::Search, &s.tracks, 10, true, cx));
-        }
+                    .child(div().text_size(px(30.)).font_weight(FontWeight::BOLD).truncate().child(a.title.to_string()))
+                    .child(
+                        div()
+                            .flex()
+                            .child(div().px(px(8.)).py(px(3.)).rounded_full().bg(c(0x121212)).text_size(px(13.)).font_weight(FontWeight::BOLD).child(tr("Wykonawca"))),
+                    )
+                    .child(
+                        div()
+                            .absolute()
+                            .right(px(20.))
+                            .bottom(px(20.))
+                            .invisible()
+                            .group_hover("top-result", |s| s.visible())
+                            .child(Self::play_fab("top-play", 48., r2, cx)),
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| this.navigate(route.clone(), cx)))
+                    .into_any_element()
+            })
+        } else {
+            s.tracks.first().cloned().map(|t| {
+                let cover = self.cover(&t.image, 92., false, Icon::music);
+                div()
+                    .id("top-result")
+                    .flex_1()
+                    .min_w(px(300.))
+                    .p(px(20.))
+                    .rounded(px(8.))
+                    .bg(c(0x181818))
+                    .hover(|s| s.bg(c(0x282828)))
+                    .cursor_pointer()
+                    .flex()
+                    .flex_col()
+                    .gap(px(14.))
+                    .child(cover)
+                    .child(div().text_size(px(30.)).font_weight(FontWeight::BOLD).truncate().child(t.name.to_string()))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(8.))
+                            .text_size(px(14.))
+                            .child(div().px(px(8.)).py(px(3.)).rounded_full().bg(c(0x121212)).font_weight(FontWeight::BOLD).child(tr("Utwór")))
+                            .child(div().text_color(c(SUB)).truncate().child(t.artists.to_string())),
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.play_from(Route::Search, ListSrc::Search, 0);
+                        cx.notify();
+                    }))
+                    .into_any_element()
+            })
+        };
+        let wide = self.content_w > 820.;
+        let songs = (!s.tracks.is_empty()).then(|| {
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .child(Self::section_title(tr("Utwory")).mt(px(0.)))
+                .child(self.render_track_section(ListSrc::Search, &s.tracks, 4, false, cx))
+        });
+        let top_col = top.map(|el| {
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .child(Self::section_title(tr("Najlepszy wynik")).mt(px(0.)))
+                .child(div().flex().child(el))
+        });
+        page = page.child(
+            div()
+                .flex()
+                .when(!wide, |d| d.flex_col())
+                .gap(px(24.))
+                .mt(px(16.))
+                .children(top_col)
+                .children(songs),
+        );
         if !s.artists.is_empty() {
-            page = page.child(self.shelf("s-ar", crate::i18n::tr("Wykonawcy"), &s.artists, cx));
+            page = page.child(self.shelf("s-ar", tr("Wykonawcy"), &s.artists, cx));
         }
         if !s.albums.is_empty() {
-            page = page.child(self.shelf("s-al", crate::i18n::tr("Albumy"), &s.albums, cx));
+            page = page.child(self.shelf("s-al", tr("Albumy"), &s.albums, cx));
         }
         if !s.playlists.is_empty() {
-            page = page.child(self.shelf("s-pl", crate::i18n::tr("Playlisty"), &s.playlists, cx));
+            page = page.child(self.shelf("s-pl", tr("Playlisty"), &s.playlists, cx));
         }
         if !s.shows.is_empty() {
-            page = page.child(self.shelf("s-sh", crate::i18n::tr("Podcasty"), &s.shows, cx));
+            page = page.child(self.shelf("s-sh", tr("Podcasty"), &s.shows, cx));
         }
         page.into_any_element()
     }
@@ -2583,6 +2802,7 @@ impl Rustify {
         use crate::i18n::tr;
         self.search.update(cx, |i, cx| i.set_placeholder(tr("Czego chcesz posłuchać?"), cx));
         self.list_filter.update(cx, |i, cx| i.set_placeholder(tr("Szukaj w playliście"), cx));
+        self.lib_search.update(cx, |i, cx| i.set_placeholder(tr("Szukaj w Twojej bibliotece"), cx));
         self.rename_input.update(cx, |i, cx| i.set_placeholder(tr("Nowa nazwa playlisty"), cx));
         self.solo_path.update(cx, |i, cx| i.set_placeholder(tr("Puste = wykryj automatycznie"), cx));
         self.solo_key.update(cx, |i, cx| i.set_placeholder(tr("Wklej klucz API Soloist"), cx));
