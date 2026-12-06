@@ -657,31 +657,6 @@ impl Rustify {
             .into_any_element()
     }
 
-    fn nav_item(&self, id: &'static str, icon: Icon, label: &'static str, route: Route, cx: &mut Context<Self>) -> AnyElement {
-        let active = self.route == route;
-        div()
-            .id(id)
-            .flex()
-            .items_center()
-            .gap(px(16.))
-            .px(px(12.))
-            .py(px(8.))
-            .rounded(px(6.))
-            .cursor_pointer()
-            .text_color(c(if active { TEXT } else { SUB }))
-            .font_weight(FontWeight::BOLD)
-            .hover(|s| s.text_color(c(TEXT)))
-            .child(svg().path(icon.path()).size(px(22.)).text_color(c(if active { TEXT } else { SUB })))
-            .child(label)
-            .on_click(cx.listener(move |this, _, window, cx| {
-                if route == Route::Search {
-                    window.focus(&this.search.focus_handle(cx));
-                }
-                this.navigate(route.clone(), cx);
-            }))
-            .into_any_element()
-    }
-
     /// One sidebar row (fixed 56px height, required by the virtual list).
     fn side_row(&mut self, i: usize, entry: Option<&Card>, cx: &mut Context<Self>) -> AnyElement {
         let (route, title, subtitle, cover) = match entry {
@@ -781,18 +756,6 @@ impl Rustify {
             .gap(px(8.))
             .child(
                 div()
-                    .bg(c(PANEL))
-                    .rounded(px(8.))
-                    .p(px(12.))
-                    .flex()
-                    .flex_col()
-                    .gap(px(4.))
-                    .child(self.nav_item("nav-home", Icon::home, crate::i18n::tr("Strona główna"), Route::Home, cx))
-                    .child(self.nav_item("nav-search", Icon::search, crate::i18n::tr("Szukaj"), Route::Search, cx))
-                    .child(self.nav_item("nav-dj", Icon::dj, crate::i18n::tr("DJ"), Route::Dj, cx)),
-            )
-            .child(
-                div()
                     .flex_1()
                     .min_h_0()
                     .bg(c(PANEL))
@@ -866,20 +829,39 @@ impl Rustify {
     fn render_topbar(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let can_back = !self.back.is_empty();
         let can_fwd = !self.fwd.is_empty();
-        div()
+        let on_home = self.route == Route::Home;
+        let initial = self.user.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default();
+        let left = div()
+            .flex_1()
+            .flex()
+            .items_center()
+            .gap(px(4.))
+            .child(self.icon_btn("back", Icon::back, 24., if can_back { TEXT } else { DIM }, cx, |this, cx| this.go_back(cx)))
+            .child(self.icon_btn("fwd", Icon::forward, 24., if can_fwd { TEXT } else { DIM }, cx, |this, cx| this.go_fwd(cx)));
+        let center = div()
             .flex()
             .items_center()
             .gap(px(8.))
-            .px(px(16.))
-            .py(px(12.))
-            .child(self.icon_btn("back", Icon::back, 24., if can_back { TEXT } else { DIM }, cx, |this, cx| this.go_back(cx)))
-            .child(self.icon_btn("fwd", Icon::forward, 24., if can_fwd { TEXT } else { DIM }, cx, |this, cx| this.go_fwd(cx)))
+            .child(
+                div()
+                    .id("home-btn")
+                    .size(px(48.))
+                    .flex_shrink_0()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded_full()
+                    .bg(c(ELEV))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(c(HOVER)))
+                    .child(svg().path(Icon::home.path()).size(px(24.)).text_color(c(if on_home { TEXT } else { SUB })))
+                    .on_click(cx.listener(|this, _, _, cx| this.navigate(Route::Home, cx))),
+            )
             .child(
                 div()
                     .id("searchbox")
-                    .ml(px(8.))
-                    .w(px(380.))
-                    .h(px(44.))
+                    .w(px(460.))
+                    .h(px(48.))
                     .px(px(14.))
                     .flex()
                     .items_center()
@@ -887,28 +869,38 @@ impl Rustify {
                     .rounded_full()
                     .bg(c(ELEV))
                     .border_1()
-                    .border_color(c(if self.route == Route::Search { 0x555555 } else { ELEV }))
-                    .hover(|s| s.bg(c(HOVER)))
-                    .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| {
+                    .border_color(c(if self.route == Route::Search { 0xffffff } else { ELEV }))
+                    .hover(|s| s.bg(c(HOVER)).border_color(c(0x555555)))
+                    // Capture phase: runs before the text field (which stops the event).
+                    .capture_any_mouse_down(cx.listener(|this, _, window, cx| {
                         window.focus(&this.search.focus_handle(cx));
-                        cx.stop_propagation();
+                        if this.route != Route::Search {
+                            this.navigate(Route::Search, cx);
+                        }
                     }))
-                    .child(svg().path(Icon::search.path()).size(px(20.)).text_color(c(SUB)))
-                    .child(self.search.clone()),
-            )
-            .child(div().flex_1())
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .px(px(10.))
-                    .py(px(6.))
-                    .rounded_full()
-                    .bg(c(ELEV))
-                    .child(svg().path(Icon::person.path()).size(px(18.)).text_color(c(SUB)))
-                    .child(div().text_size(px(13.)).child(self.user.to_string())),
-            )
+                    .on_mouse_down(MouseButton::Left, cx.listener(|_, _, _, cx| cx.stop_propagation()))
+                    .child(svg().path(Icon::search.path()).size(px(22.)).text_color(c(SUB)))
+                    .child(self.search.clone())
+                    .child(div().w(px(1.)).h(px(24.)).bg(c(0x555555)))
+                    .child(
+                        div()
+                            .id("browse-btn")
+                            .flex_shrink_0()
+                            .cursor_pointer()
+                            .child(svg().path(Icon::library.path()).size(px(22.)).text_color(c(if self.route == Route::Search { TEXT } else { SUB })))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.search.update(cx, |i, cx| i.set_text("", cx));
+                                this.navigate(Route::Search, cx);
+                            })),
+                    ),
+            );
+        let right = div()
+            .flex_1()
+            .flex()
+            .items_center()
+            .justify_end()
+            .gap(px(4.))
+            .child(self.icon_btn("nav-dj", Icon::dj, 20., if self.route == Route::Dj { ACCENT } else { SUB }, cx, |this, cx| this.navigate(Route::Dj, cx)))
             .child(self.icon_btn(
                 "friends",
                 Icon::friends,
@@ -925,8 +917,45 @@ impl Rustify {
                     }
                 },
             ))
-            .child(self.icon_btn("settings", Icon::settings, 20., if self.route == Route::Settings { ACCENT } else { SUB }, cx, |this, cx| this.navigate(Route::Settings, cx)))
-            .child(self.icon_btn("logout", Icon::logout, 20., SUB, cx, |this, _| this.send(Cmd::Logout)))
+            .child(
+                // Account avatar (initial); opens Settings, which has the account section.
+                div()
+                    .id("avatar")
+                    .ml(px(4.))
+                    .size(px(40.))
+                    .flex_shrink_0()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded_full()
+                    .bg(c(ELEV))
+                    .cursor_pointer()
+                    .hover(|s| s.bg(c(HOVER)))
+                    .child(
+                        div()
+                            .size(px(30.))
+                            .rounded_full()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .bg(c(if self.route == Route::Settings { ACCENT } else { 0xe8a23a }))
+                            .text_color(c(BG))
+                            .font_weight(FontWeight::BOLD)
+                            .text_size(px(14.))
+                            .child(initial),
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| this.navigate(Route::Settings, cx))),
+            );
+        div()
+            .flex_shrink_0()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .px(px(12.))
+            .pt(px(8.))
+            .child(left)
+            .child(center)
+            .child(right)
             .into_any_element()
     }
 
@@ -1399,9 +1428,33 @@ impl Rustify {
             .into_any_element()
     }
 
-    fn render_search(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let empty_query = self.search.read(cx).content.trim().is_empty();
-        if empty_query && !self.recent_searches.is_empty() {
+    /// Search page before typing: recent searches and "Browse all" category tiles.
+    fn render_browse(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        use crate::i18n::tr;
+        const TILES: [(&str, u32); 20] = [
+            ("Pop", 0x8d67ab),
+            ("Hip-hop", 0xba5d07),
+            ("Rock", 0xe91429),
+            ("Indie", 0x608108),
+            ("Muzyka elektroniczna", 0x0d73ec),
+            ("R&B", 0xdc148c),
+            ("Polski rap", 0x1e3264),
+            ("Latin", 0xe1118c),
+            ("Metal", 0x777777),
+            ("Jazz", 0x477d95),
+            ("Muzyka klasyczna", 0x7d4b32),
+            ("Chill", 0x509bf5),
+            ("Trening", 0x777777),
+            ("Do snu", 0x1e3264),
+            ("Skupienie", 0x503750),
+            ("Impreza", 0xaf2896),
+            ("Lata 80.", 0xf037a5),
+            ("Lata 90.", 0x8c1932),
+            ("Lata 2000.", 0x148a08),
+            ("Podcasty", 0x006450),
+        ];
+        let mut page = self.scroll_page("search-empty");
+        if !self.recent_searches.is_empty() {
             let chips: Vec<AnyElement> = self
                 .recent_searches
                 .clone()
@@ -1425,11 +1478,59 @@ impl Rustify {
                         .into_any_element()
                 })
                 .collect();
-            return self
-                .scroll_page("search-empty")
-                .child(Self::section_title(crate::i18n::tr("Ostatnie wyszukiwania")))
-                .child(div().flex().flex_wrap().gap(px(8.)).children(chips))
-                .into_any_element();
+            page = page
+                .child(Self::section_title(tr("Ostatnie wyszukiwania")))
+                .child(div().flex().flex_wrap().gap(px(8.)).children(chips));
+        }
+        // Tiles: as many columns as fit (like the card grid), fixed aspect.
+        let cols = ((self.content_w / 220.).floor() as usize).clamp(2, 7);
+        let gap = 16.;
+        let w = ((self.content_w - gap * (cols as f32 - 1.)) / cols as f32).max(120.);
+        let h = (w * 0.56).max(96.);
+        let tiles = TILES.iter().enumerate().map(|(i, &(label, color))| {
+            let title = tr(label);
+            div()
+                .id(("browse", i))
+                .w(px(w))
+                .h(px(h))
+                .flex_shrink_0()
+                .rounded(px(8.))
+                .overflow_hidden()
+                .relative()
+                .bg(c(color))
+                .cursor_pointer()
+                .hover(|s| s.opacity(0.85))
+                .child(div().absolute().top(px(14.)).left(px(16.)).right(px(16.)).text_size(px(22.)).font_weight(FontWeight::BOLD).child(title))
+                // Tilted square in the corner, like the category art in Spotify.
+                .child(
+                    div()
+                        .absolute()
+                        .right(px(-h * 0.12))
+                        .bottom(px(-h * 0.08))
+                        .size(px(h * 0.55))
+                        .rounded(px(4.))
+                        .bg(gpui::linear_gradient(
+                            135.,
+                            gpui::linear_color_stop(gpui::hsla(0., 0., 1., 0.28), 0.),
+                            gpui::linear_color_stop(gpui::hsla(0., 0., 0., 0.25), 1.),
+                        )),
+                )
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.search.update(cx, |i, cx| i.set_text(title, cx));
+                    this.send(Cmd::Search(title.to_string()));
+                    cx.notify();
+                }))
+        });
+        page.child(Self::section_title(tr("Przeglądaj wszystko")))
+            .child(div().flex().flex_wrap().gap(px(gap)).children(tiles))
+            .child(div().h(px(24.)))
+            .into_any_element()
+    }
+
+    fn render_search(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let empty_query = self.search.read(cx).content.trim().is_empty();
+        if empty_query {
+            return self.render_browse(cx);
         }
         let Some(PageData::Search(s)) = self.pages.get(&Route::Search).cloned() else {
             return div()
@@ -1493,6 +1594,12 @@ impl Rustify {
     }
 
     fn big_play_button(&self, route: Route, cx: &mut Context<Self>) -> AnyElement {
+        let ctx = self.list_for(&route, ListSrc::Page).and_then(|(_, c)| c);
+        let here = ctx.is_some()
+            && ctx == self.playback.context_name
+            && self.playback.track.is_some()
+            && !self.playback.elsewhere;
+        let icon = if here && self.playback.playing { Icon::pause } else { Icon::play };
         div()
             .id("big-play")
             .flex_shrink_0()
@@ -1505,9 +1612,13 @@ impl Rustify {
             .justify_center()
             .cursor_pointer()
             .hover(|s| s.bg(c(0xff8a52)))
-            .child(svg().path(Icon::play.path()).size(px(28.)).text_color(c(BG)))
+            .child(svg().path(icon.path()).size(px(28.)).text_color(c(BG)))
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.play_from(route.clone(), ListSrc::Page, 0);
+                if here {
+                    this.send(Cmd::TogglePlay);
+                } else {
+                    this.play_from(route.clone(), ListSrc::Page, 0);
+                }
                 cx.notify();
             }))
             .into_any_element()
@@ -1591,8 +1702,9 @@ impl Rustify {
                     .child(div().text_size(px(48.)).font_weight(FontWeight::BOLD).truncate().child(p.title.to_string()))
                     .child(
                         div().text_size(px(14.)).text_color(c(SUB)).child(format!(
-                            "{}{}",
+                            "{}{}{}",
                             p.subtitle,
+                            fmt_total(p.tracks.iter().map(|t| t.duration_ms as u64).sum()),
                             if p.loading_more { crate::i18n::trf("  •  ładowanie… ({})", &[&count]) } else { String::new() }
                         )),
                     ),
@@ -1604,6 +1716,30 @@ impl Rustify {
             .px(px(24.))
             .py(px(12.))
             .child(self.big_play_button(route.clone(), cx))
+            .child({
+                let mode = self.playback.shuffle_mode;
+                div()
+                    .id("list-shuffle")
+                    .flex_shrink_0()
+                    .size(px(40.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded_full()
+                    .cursor_pointer()
+                    .hover(|s| s.bg(c(HOVER)))
+                    .child(
+                        svg()
+                            .path(if mode == 2 { Icon::smart_shuffle.path() } else { Icon::shuffle.path() })
+                            .size(px(28.))
+                            .text_color(c(if mode > 0 { ACCENT } else { SUB })),
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.send(Cmd::ToggleShuffle);
+                        this.playback.shuffle_mode = (this.playback.shuffle_mode + 1) % 3;
+                        cx.notify();
+                    }))
+            })
             .children(follow.map(|(kind, id)| {
                 div()
                     .id("follow")
@@ -3480,6 +3616,7 @@ impl Render for Rustify {
         root.relative()
             .flex()
             .flex_col()
+            .child(topbar)
             .child(
                 div()
                     .flex_1()
@@ -3497,7 +3634,6 @@ impl Render for Rustify {
                             .overflow_hidden()
                             .flex()
                             .flex_col()
-                            .child(topbar)
                             .child(
                                 div()
                                     .flex_1()
@@ -3784,4 +3920,18 @@ fn local_hour() -> u32 {
         .map(|d| d.as_secs())
         .unwrap_or(0);
     (((secs / 3600) + 1) % 24) as u32
+}
+
+/// ", about 40 hr 12 min" / ", 41 min 32 sec" for list headers (empty for empty lists).
+fn fmt_total(ms: u64) -> String {
+    if ms == 0 {
+        return String::new();
+    }
+    let secs = ms / 1000;
+    let (h, m, sec) = (secs / 3600, secs / 60 % 60, secs % 60);
+    if h > 0 {
+        crate::i18n::trf(", ok. {} godz. {} min", &[&h, &m])
+    } else {
+        crate::i18n::trf(", {} min {} s", &[&m, &sec])
+    }
 }

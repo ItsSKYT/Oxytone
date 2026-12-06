@@ -45,6 +45,8 @@ pub enum Cmd {
     SetLanguage(String),
     /// Rebuild the liked / in-playlist index.
     RefreshIndex,
+    /// Full metadata for tracks Soloist reported without it (playback on another device).
+    TrackMeta(Vec<Track>),
     /// Fetch friend activity.
     LoadFriends,
     /// Restart the playback engine (after Soloist crashed).
@@ -621,6 +623,9 @@ impl Backend {
                         .and_then(|u| u.as_array())
                         .map(|a| a.iter().filter_map(|q| q.get("item").and_then(crate::soloist::entity_track)).collect())
                         .unwrap_or_default();
+                    let bare: Vec<String> =
+                        self.native_queue.iter().filter(|t| t.name.is_empty()).take(50).map(|t| t.uri.to_string()).collect();
+                    self.hydrate(bare);
                     self.emit_state();
                 }
             }
@@ -1116,6 +1121,25 @@ impl Backend {
                 crate::internal::invalidate_library().await;
                 self.engine_status();
             }
+            Cmd::TrackMeta(tracks) => {
+                let mut changed = false;
+                for t in tracks {
+                    if let Some(cur) = self.current.as_mut().filter(|c| c.uri == t.uri && c.name.is_empty()) {
+                        *cur = t.clone();
+                        changed = true;
+                    }
+                    for q in self.native_queue.iter_mut().filter(|q| q.uri == t.uri && q.name.is_empty()) {
+                        *q = t.clone();
+                        changed = true;
+                    }
+                    for h in self.history.iter_mut().filter(|h| h.uri == t.uri && h.name.is_empty()) {
+                        *h = t.clone();
+                    }
+                }
+                if changed {
+                    self.emit_state();
+                }
+            }
             Cmd::RefreshIndex => {
                 let Some(c) = &self.conn else { return };
                 let session = c.session.clone();
@@ -1602,9 +1626,33 @@ impl Backend {
                 self.history.insert(0, t.clone());
                 self.history.truncate(30);
             }
+            if t.name.is_empty() {
+                self.hydrate(vec![t.uri.to_string()]);
+            }
             self.current = Some(t);
             self.loading = false;
         }
+    }
+
+    /// Asks Spotify for the metadata of bare track URIs (Soloist reports remote playback
+    /// without names or covers); the result comes back as `Cmd::TrackMeta`.
+    fn hydrate(&self, uris: Vec<String>) {
+        let uris: Vec<String> = uris.into_iter().filter(|u| u.starts_with("spotify:track:")).collect();
+        let Some(c) = &self.conn else { return };
+        if uris.is_empty() {
+            return;
+        }
+        let session = c.session.clone();
+        let tx = self.cmd_tx.clone();
+        tokio::spawn(async move {
+            match crate::internal::tracks(&session, &uris).await {
+                Ok(t) if !t.is_empty() => {
+                    let _ = tx.send(Cmd::TrackMeta(t));
+                }
+                Ok(_) => {}
+                Err(e) => log::warn!("track metadata: {e}"),
+            }
+        });
     }
 
     fn leave_native(&mut self) {
