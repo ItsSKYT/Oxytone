@@ -156,6 +156,9 @@ pub struct ArtistPage {
     pub top_tracks: Vec<Track>,
     pub albums: Vec<Card>,
     pub singles: Vec<Card>,
+    pub compilations: Vec<Card>,
+    /// Releases of other artists this artist appears on.
+    pub appears_on: Vec<Card>,
     pub related: Vec<Card>,
     /// Artist biography (plain text, may be empty).
     pub bio: Str,

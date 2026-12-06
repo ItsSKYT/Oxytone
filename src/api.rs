@@ -312,6 +312,8 @@ impl Api {
                 .unwrap_or_default(),
             albums,
             singles,
+            compilations: Vec::new(),
+            appears_on: Vec::new(),
             related: Vec::new(),
             bio: "".into(),
         })

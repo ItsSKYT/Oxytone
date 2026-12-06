@@ -63,6 +63,8 @@ pub enum Cmd {
     ClearQueue,
     /// Remember the window placement: x, y, width, height, maximized.
     SaveWindow([f32; 4], bool),
+    /// Remember the library sidebar width.
+    SaveSidebar(f32),
     /// Move playback to a Connect device (device id).
     TransferTo(Str),
     /// Smart shuffle recommendations arrived for queue generation `gen`.
@@ -175,6 +177,9 @@ struct Settings {
     /// Soloist audio cache size in MB.
     #[serde(default)]
     soloist_cache_mb: Option<u32>,
+    /// Library sidebar width in px.
+    #[serde(default)]
+    sidebar_w: Option<f32>,
 }
 
 enum Engine {
@@ -862,6 +867,10 @@ impl Backend {
             Cmd::ClearQueue => {
                 self.user_queue.clear();
                 self.emit_state();
+            }
+            Cmd::SaveSidebar(w) => {
+                self.settings.sidebar_w = Some(w);
+                self.save_settings();
             }
             Cmd::SaveWindow(rect, maximized) => {
                 self.settings.window = Some((rect, maximized));

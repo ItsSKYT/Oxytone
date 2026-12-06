@@ -376,13 +376,31 @@ pub async fn artist(core: &Core, id: &str) -> Result<ArtistPage> {
     };
     let album_uris = firsts(&a.album_group);
     let single_uris = firsts(&a.single_group);
+    let comp_uris = firsts(&a.compilation_group);
+    let appears_uris: Vec<String> = firsts(&a.appears_on_group).into_iter().take(20).collect();
     let related_uris: Vec<String> = a.related.iter().take(12).map(|r| uri_of("artist", r.gid()).to_string()).collect();
-    let (top, albums_c, singles_c, related) = tokio::join!(
+    let (top, albums_c, singles_c, comp_c, appears_c, related) = tokio::join!(
         tracks(core, &top_uris),
         albums(core, &album_uris),
         albums(core, &single_uris),
+        albums(core, &comp_uris),
+        albums(core, &appears_uris),
         artists(core, &related_uris),
     );
+    // On the artist's own page Spotify labels releases "2021 • Album" instead of repeating the name.
+    let relabel = |cards: Vec<Card>, label: &str| -> Vec<Card> {
+        cards
+            .into_iter()
+            .map(|mut c| {
+                let year = c.subtitle.split(" • ").next().filter(|y| y.len() == 4 && y.chars().all(|ch| ch.is_ascii_digit()));
+                c.subtitle = match year {
+                    Some(y) => format!("{y} • {label}").into(),
+                    None => label.into(),
+                };
+                c
+            })
+            .collect()
+    };
     let card = artist_card(&a);
     let top = top.unwrap_or_default();
     let mut related = related.unwrap_or_default();
@@ -394,8 +412,10 @@ pub async fn artist(core: &Core, id: &str) -> Result<ArtistPage> {
         image: card.image,
         followers: 0,
         top_tracks: top,
-        albums: albums_c.unwrap_or_default(),
-        singles: singles_c.unwrap_or_default(),
+        albums: relabel(albums_c.unwrap_or_default(), crate::i18n::tr("Album")),
+        singles: relabel(singles_c.unwrap_or_default(), crate::i18n::tr("Singiel")),
+        compilations: relabel(comp_c.unwrap_or_default(), crate::i18n::tr("Kompilacja")),
+        appears_on: appears_c.unwrap_or_default(),
         related,
         bio: a.biography.first().map(|b| strip_html(b.text())).unwrap_or_default().into(),
     })

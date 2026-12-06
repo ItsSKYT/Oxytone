@@ -51,6 +51,8 @@ const TEXT: u32 = 0xffffff;
 const SUB: u32 = 0xb3b3b3;
 const DIM: u32 = 0x6f6f6f;
 const ACCENT: u32 = 0xf0743b;
+const SIDEBAR_MIN: f32 = 240.;
+const SIDEBAR_MAX: f32 = 520.;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum ListSrc {
@@ -140,6 +142,13 @@ pub struct Rustify {
     recent_searches: Vec<String>,
     /// Search results filter: 0 all, 1 songs, 2 artists, 3 albums, 4 playlists, 5 podcasts.
     search_filter: u8,
+    /// Artist page: show 10 popular tracks instead of 5; discography tab
+    /// (0 newest releases, 1 albums, 2 singles & EPs, 3 compilations).
+    artist_more: bool,
+    artist_disco: u8,
+    /// Library sidebar width and, while dragging its edge, (pointer x, width) at drag start.
+    sidebar_w: f32,
+    sidebar_drag: Option<(f32, f32)>,
     /// Track ids present in one of the user's own playlists.
     in_playlist: HashSet<Str>,
     friends: Vec<FriendActivity>,
@@ -323,6 +332,15 @@ impl Rustify {
             drag_enabled: false,
             recent_searches: Vec::new(),
             search_filter: 0,
+            artist_more: false,
+            artist_disco: 0,
+            sidebar_w: std::fs::read(dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("rustify").join("settings.json"))
+                .ok()
+                .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+                .and_then(|v| v.get("sidebar_w")?.as_f64())
+                .map(|w| (w as f32).clamp(SIDEBAR_MIN, SIDEBAR_MAX))
+                .unwrap_or(300.),
+            sidebar_drag: None,
             in_playlist: HashSet::new(),
             friends: Vec::new(),
             show_friends: false,
@@ -521,6 +539,8 @@ impl Rustify {
         self.renaming = false;
         self.filtered = None;
         self.sort_mode = 0;
+        self.artist_more = false;
+        self.artist_disco = 0;
         self.ensure_loaded(&route);
         self.list_scroll = UniformListScrollHandle::new();
         cx.notify();
@@ -772,7 +792,7 @@ impl Rustify {
         .pb(px(8.));
 
         div()
-            .w(px(300.))
+            .w(px(self.sidebar_w))
             .flex_shrink_0()
             .flex()
             .flex_col()
@@ -1812,6 +1832,33 @@ impl Rustify {
         page.into_any_element()
     }
 
+    /// Shuffle toggle next to the big play button (off → shuffle → smart shuffle).
+    fn shuffle_button(&self, cx: &mut Context<Self>) -> AnyElement {
+        let mode = self.playback.shuffle_mode;
+        div()
+            .id("list-shuffle")
+            .flex_shrink_0()
+            .size(px(40.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded_full()
+            .cursor_pointer()
+            .hover(|s| s.bg(c(HOVER)))
+            .child(
+                svg()
+                    .path(if mode == 2 { Icon::smart_shuffle.path() } else { Icon::shuffle.path() })
+                    .size(px(28.))
+                    .text_color(c(if mode > 0 { ACCENT } else { SUB })),
+            )
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.send(Cmd::ToggleShuffle);
+                this.playback.shuffle_mode = (this.playback.shuffle_mode + 1) % 3;
+                cx.notify();
+            }))
+            .into_any_element()
+    }
+
     fn big_play_button(&self, route: Route, cx: &mut Context<Self>) -> AnyElement {
         let ctx = self.list_for(&route, ListSrc::Page).and_then(|(_, c)| c);
         let here = ctx.is_some()
@@ -1935,30 +1982,7 @@ impl Rustify {
             .px(px(24.))
             .py(px(12.))
             .child(self.big_play_button(route.clone(), cx))
-            .child({
-                let mode = self.playback.shuffle_mode;
-                div()
-                    .id("list-shuffle")
-                    .flex_shrink_0()
-                    .size(px(40.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded_full()
-                    .cursor_pointer()
-                    .hover(|s| s.bg(c(HOVER)))
-                    .child(
-                        svg()
-                            .path(if mode == 2 { Icon::smart_shuffle.path() } else { Icon::shuffle.path() })
-                            .size(px(28.))
-                            .text_color(c(if mode > 0 { ACCENT } else { SUB })),
-                    )
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.send(Cmd::ToggleShuffle);
-                        this.playback.shuffle_mode = (this.playback.shuffle_mode + 1) % 3;
-                        cx.notify();
-                    }))
-            })
+            .child(self.shuffle_button(cx))
             .children(follow.map(|(kind, id)| {
                 div()
                     .id("follow")
@@ -2173,77 +2197,214 @@ impl Rustify {
     }
 
     fn render_artist(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        use crate::i18n::tr;
         let route = self.route.clone();
         let Route::Artist(artist_id) = route.clone() else { return Self::loading() };
         let Some(PageData::Artist(a)) = self.pages.get(&route).cloned() else {
             return Self::loading();
         };
-        let cover = self.cover(&a.image, 192., true, Icon::person);
-        self.scroll_page("artist")
+        let following = matches!(self.pages.get(&Route::Library), Some(PageData::Library(l)) if l.artists.iter().any(|c| c.id == artist_id));
+        let cover = self.cover(&a.image, 232., true, Icon::person);
+        let tint = self.cover_tint(&a.image);
+
+        // ---- header: photo, name, listeners; tinted like Spotify's header without a banner
+        let header = div()
+            .flex()
+            .items_end()
+            .gap(px(28.))
+            .p(px(24.))
+            .mx(px(-24.))
+            .bg(gpui::linear_gradient(
+                180.,
+                gpui::linear_color_stop(tint, 0.),
+                gpui::linear_color_stop(c(PANEL), 1.),
+            ))
+            .child(div().shadow_lg().rounded_full().child(cover))
             .child(
                 div()
                     .flex()
-                    .items_end()
-                    .gap(px(24.))
-                    .py(px(24.))
-                    .child(cover)
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap(px(8.))
-                            .child(div().text_size(px(13.)).child(crate::i18n::tr("Wykonawca")))
-                            .child(div().text_size(px(56.)).font_weight(FontWeight::BOLD).child(a.name.to_string()))
-                            .child(
-                                div()
-                                    .text_color(c(SUB))
-                                    .child(crate::i18n::trf("{} obserwujących", &[&fmt_thousands(a.followers)])),
-                            ),
-                    ),
-            )
+                    .flex_col()
+                    .gap(px(8.))
+                    .min_w_0()
+                    .child(div().text_size(px(14.)).child(tr("Wykonawca")))
+                    .child(div().text_size(px(80.)).line_height(px(88.)).font_weight(FontWeight::BLACK).truncate().child(a.name.to_string()))
+                    .when(a.followers > 0, |d| {
+                        d.child(div().text_color(c(TEXT)).child(crate::i18n::trf("{} obserwujących", &[&fmt_thousands(a.followers)])))
+                    }),
+            );
+
+        // ---- actions: play, shuffle, follow
+        let id_follow = artist_id.clone();
+        let actions = div()
+            .flex()
+            .items_center()
+            .gap(px(16.))
+            .py(px(20.))
+            .child(self.big_play_button(route.clone(), cx))
+            .child(self.shuffle_button(cx))
             .child(
                 div()
-                    .flex()
-                    .items_center()
-                    .gap(px(20.))
-                    .child(self.big_play_button(route.clone(), cx))
-                    .child(
+                    .id("follow-artist")
+                    .px(px(16.))
+                    .py(px(6.))
+                    .rounded_full()
+                    .border_1()
+                    .border_color(c(if following { TEXT } else { DIM }))
+                    .text_size(px(14.))
+                    .font_weight(FontWeight::BOLD)
+                    .cursor_pointer()
+                    .hover(|s| s.border_color(c(TEXT)))
+                    .child(if following { tr("Obserwujesz") } else { tr("Obserwuj") })
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.send(Cmd::Follow(CardKind::Artist, id_follow.clone(), !following));
+                        // Update the cached library at once so the button flips immediately.
+                        let card = match this.pages.get(&Route::Artist(id_follow.clone())) {
+                            Some(PageData::Artist(a)) => Some(Card {
+                                kind: CardKind::Artist,
+                                id: id_follow.clone(),
+                                title: a.name.clone(),
+                                subtitle: crate::i18n::tr("Wykonawca").into(),
+                                image: a.image.clone(),
+                            }),
+                            _ => None,
+                        };
+                        if let Some(PageData::Library(l)) = this.pages.get_mut(&Route::Library) {
+                            if following {
+                                l.artists.retain(|c| c.id != id_follow);
+                            } else if let Some(card) = card {
+                                l.artists.insert(0, card);
+                            }
+                        }
+                        this.send(Cmd::Load(Route::Library));
+                        cx.notify();
+                    })),
+            );
+
+        // ---- popular: 5 rows, "Show more" for 10
+        let more = self.artist_more;
+        let popular = div()
+            .flex()
+            .flex_col()
+            .child(Self::section_title(tr("Popularne")).mt(px(0.)))
+            .child(self.render_track_section(ListSrc::ArtistTop, &a.top_tracks, if more { 10 } else { 5 }, false, cx))
+            .when(a.top_tracks.len() > 5, |d| {
+                d.child(
+                    div().flex().child(
                         div()
-                            .id("follow-artist")
-                            .px(px(14.))
+                            .id("artist-more")
+                            .mt(px(8.))
+                            .px(px(16.))
                             .py(px(6.))
-                            .rounded_full()
-                            .border_1()
-                            .border_color(c(DIM))
-                            .text_size(px(13.))
+                            .text_size(px(14.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(c(SUB))
                             .cursor_pointer()
-                            .hover(|s| s.border_color(c(TEXT)))
-                            .child(crate::i18n::tr("Obserwuj"))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.send(Cmd::Follow(CardKind::Artist, artist_id.clone(), true));
-                                this.error = Some((crate::i18n::tr("Obserwujesz wykonawcę").into(), Instant::now()));
+                            .hover(|s| s.text_color(c(TEXT)))
+                            .child(if more { tr("Pokaż mniej") } else { tr("Pokaż więcej") })
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.artist_more = !this.artist_more;
                                 cx.notify();
                             })),
                     ),
-            )
-            .child(Self::section_title(crate::i18n::tr("Popularne")))
-            .child(self.render_track_section(ListSrc::ArtistTop, &a.top_tracks, 10, false, cx))
-            .child(self.shelf("ar-al", crate::i18n::tr("Albumy"), &a.albums, cx))
-            .child(self.shelf("ar-sg", crate::i18n::tr("Single i EP"), &a.singles, cx))
-            .child(self.shelf("ar-rel", crate::i18n::tr("Fani lubią też"), &a.related, cx))
-            .when(!a.bio.is_empty(), |d| {
-                d.child(Self::section_title(crate::i18n::tr("O wykonawcy"))).child(
-                    div()
-                        .max_w(px(820.))
-                        .p(px(24.))
-                        .rounded(px(8.))
-                        .bg(c(0x242424))
-                        .text_color(c(0xd0d0d0))
-                        .line_height(px(22.))
-                        .child(a.bio.to_string()),
                 )
-            })
-            .into_any_element()
+            });
+
+        // ---- discography with tabs
+        let year_of = |c: &Card| c.subtitle.split(" • ").next().and_then(|y| y.parse::<u32>().ok()).unwrap_or(0);
+        let mut newest: Vec<Card> = a.albums.iter().chain(a.singles.iter()).cloned().collect();
+        newest.sort_by_key(|c| std::cmp::Reverse(year_of(c)));
+        let tabs: [(u8, &'static str, bool); 4] = [
+            (0, tr("Najnowsze wydania"), !newest.is_empty()),
+            (1, tr("Albumy"), !a.albums.is_empty()),
+            (2, tr("Single i EP"), !a.singles.is_empty()),
+            (3, tr("Kompilacje"), !a.compilations.is_empty()),
+        ];
+        let mut tab = self.artist_disco;
+        if !tabs.iter().any(|t| t.0 == tab && t.2) {
+            tab = tabs.iter().find(|t| t.2).map(|t| t.0).unwrap_or(0);
+        }
+        let disco_cards: Vec<Card> = match tab {
+            1 => a.albums.clone(),
+            2 => a.singles.clone(),
+            3 => a.compilations.clone(),
+            _ => newest,
+        };
+        let chips = div().flex().flex_wrap().gap(px(8.)).mb(px(12.)).children(tabs.iter().filter(|t| t.2).map(|&(id, label, _)| {
+            let on = id == tab;
+            div()
+                .id(("disco-tab", id as usize))
+                .px(px(14.))
+                .py(px(6.))
+                .rounded_full()
+                .text_size(px(14.))
+                .cursor_pointer()
+                .bg(c(if on { TEXT } else { 0x2a2a2a }))
+                .text_color(c(if on { BG } else { TEXT }))
+                .hover(move |s| if on { s } else { s.bg(c(0x3a3a3a)) })
+                .child(label)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.artist_disco = id;
+                    this.expanded.remove("ar-disco");
+                    cx.notify();
+                }))
+        }));
+        // Title (+ "Show all"), then the tabs, then one row of cards — as in Spotify.
+        let (cols, _) = self.grid();
+        let expanded = self.expanded.contains("ar-disco");
+        let can_expand = disco_cards.len() > cols;
+        let disco = (!disco_cards.is_empty()).then(|| {
+            let header = div()
+                .flex()
+                .items_end()
+                .justify_between()
+                .mt(px(28.))
+                .mb(px(12.))
+                .child(div().text_size(px(22.)).font_weight(FontWeight::BOLD).child(tr("Dyskografia")))
+                .when(can_expand, |d| {
+                    d.child(
+                        div()
+                            .id("disco-all")
+                            .text_size(px(13.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(c(SUB))
+                            .cursor_pointer()
+                            .hover(|s| s.text_color(c(TEXT)).underline())
+                            .child(if expanded { tr("Pokaż mniej") } else { tr("Pokaż wszystko") })
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                if !this.expanded.remove("ar-disco") {
+                                    this.expanded.insert("ar-disco");
+                                }
+                                cx.notify();
+                            })),
+                    )
+                });
+            let grid = self.render_cards("ar-disco", &disco_cards, if expanded { None } else { Some(1) }, cx);
+            div().flex().flex_col().child(header).child(chips).child(grid)
+        });
+
+        let mut page = self
+            .scroll_page("artist")
+            .child(header)
+            .child(actions)
+            .child(popular)
+            .children(disco)
+            .child(self.shelf("ar-rel", tr("Fani lubią też"), &a.related, cx))
+            .child(self.shelf("ar-app", tr("Występuje na"), &a.appears_on, cx));
+        if !a.bio.is_empty() {
+            let photo = self.cover(&a.image, 120., true, Icon::person);
+            page = page.child(Self::section_title(tr("O wykonawcy"))).child(
+                div()
+                    .max_w(px(820.))
+                    .p(px(24.))
+                    .rounded(px(8.))
+                    .bg(c(0x242424))
+                    .flex()
+                    .gap(px(24.))
+                    .child(photo)
+                    .child(div().flex_1().min_w_0().text_color(c(0xd0d0d0)).line_height(px(22.)).child(a.bio.to_string())),
+            );
+        }
+        page.child(div().h(px(24.))).into_any_element()
     }
 
     fn queue_row(&mut self, i: usize, t: &Track, cx: &mut Context<Self>) -> AnyElement {
@@ -3726,7 +3887,7 @@ impl Render for Rustify {
         // Content width = window − outer padding − sidebar − gaps − (queue panel) − page padding.
         let vw = f32::from(window.viewport_size().width);
         let queue_w = if self.show_queue || self.show_now_playing || self.show_friends || self.show_devices { 328. } else { 0. };
-        self.content_w = (vw - 16. - 300. - 8. - queue_w - 48.).max(320.);
+        self.content_w = (vw - 16. - self.sidebar_w - 8. - queue_w - 48.).max(320.);
         let root = div()
             .size_full()
             .key_context("Rustify")
@@ -3844,7 +4005,49 @@ impl Render for Rustify {
                     .flex()
                     .gap(px(8.))
                     .p(px(8.))
-                    .child(sidebar)
+                    .on_mouse_move(cx.listener(|this, e: &MouseMoveEvent, _, cx| {
+                        let Some((x0, w0)) = this.sidebar_drag else { return };
+                        if e.pressed_button != Some(MouseButton::Left) {
+                            this.sidebar_drag = None;
+                            this.send(Cmd::SaveSidebar(this.sidebar_w));
+                            return;
+                        }
+                        let w = (w0 + f32::from(e.position.x) - x0).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
+                        if (w - this.sidebar_w).abs() >= 1. {
+                            this.sidebar_w = w;
+                            cx.notify();
+                        }
+                    }))
+                    .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| {
+                        if this.sidebar_drag.take().is_some() {
+                            this.send(Cmd::SaveSidebar(this.sidebar_w));
+                        }
+                    }))
+                    .child(
+                        div()
+                            .relative()
+                            .flex()
+                            .flex_shrink_0()
+                            .child(sidebar)
+                            // Drag handle on the sidebar's right edge (in the gap).
+                            .child(
+                                div()
+                                    .id("sidebar-resize")
+                                    .absolute()
+                                    .top_0()
+                                    .bottom_0()
+                                    .right(px(-7.))
+                                    .w(px(6.))
+                                    .cursor(gpui::CursorStyle::ResizeLeftRight)
+                                    .hover(|s| s.bg(c(0x3a3a3a)))
+                                    .when(self.sidebar_drag.is_some(), |d| d.bg(c(0x5a5a5a)))
+                                    .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, _, cx| {
+                                        this.sidebar_drag = Some((f32::from(e.position.x), this.sidebar_w));
+                                        cx.stop_propagation();
+                                        cx.notify();
+                                    })),
+                            ),
+                    )
                     .child(
                         div()
                             .flex_1()

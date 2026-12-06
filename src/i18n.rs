@@ -281,6 +281,12 @@ const ROWS: &[(&str, &str, &str, &str)] = &[
     ("Alfabetycznie", "Alphabetical", "Alphabetisch", "Alfabético"),
     ("Twórca", "Creator", "Ersteller", "Creador"),
     ("Ostatnie", "Recents", "Kürzlich", "Recientes"),
+    ("Obserwujesz", "Following", "Folge ich", "Siguiendo"),
+    ("Pokaż więcej", "Show more", "Mehr anzeigen", "Mostrar más"),
+    ("Najnowsze wydania", "Latest releases", "Neueste Veröffentlichungen", "Últimos lanzamientos"),
+    ("Kompilacje", "Compilations", "Kompilationen", "Recopilatorios"),
+    ("Dyskografia", "Discography", "Diskografie", "Discografía"),
+    ("Występuje na", "Appears on", "Enthalten in", "Aparece en"),
     // ---- settings
     ("Wklej klucz API Soloist", "Paste your Soloist API key", "Soloist-API-Schlüssel einfügen", "Pega tu clave API de Soloist"),
     ("Zapisano. Odtwarzacz uruchomi się po zalogowaniu.", "Saved. The player will start after you log in.", "Gespeichert. Der Player startet nach der Anmeldung.", "Guardado. El reproductor se iniciará al iniciar sesión."),
