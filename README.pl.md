@@ -1,28 +1,34 @@
-<div align="center">
+<p align="center">
+  <a href="https://github.com/ItsSKYT/rustify/releases/latest"><img src=".github/readme/banner-pl.webp" alt="Rustify: lekki klient Spotify" width="100%"></a>
+</p>
 
-<img src="assets/rustify.png" width="140" alt="Logo Rustify" />
+<p align="center">
+  <img alt="Rust 2024" src="https://img.shields.io/badge/Rust-2024-f0743b?style=for-the-badge&logo=rust&logoColor=white&labelColor=0a0a0a">
+  <img alt="Wydanie" src="https://img.shields.io/github/v/release/ItsSKYT/rustify?label=Wydanie&style=for-the-badge&logo=github&logoColor=white&labelColor=0a0a0a&color=f0743b">
+  <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ItsSKYT/rustify/ci.yml?branch=main&label=CI&style=for-the-badge&logo=githubactions&logoColor=white&labelColor=0a0a0a&color=f0743b">
+  <img alt="Licencja" src="https://img.shields.io/badge/Licencja-GPL--3.0-f0743b?style=for-the-badge&logo=gnu&logoColor=white&labelColor=0a0a0a">
+</p>
 
-# Rustify
-
-**Lekki desktopowy klient Spotify napisany w Rust + [GPUI](https://www.gpui.rs/).**
-Ta sama muzyka, ta sama biblioteka, ułamek pamięci.
-
-![Rust](https://img.shields.io/badge/Rust-2024-orange?logo=rust)
-![GPUI](https://img.shields.io/badge/UI-GPUI-blue)
-![Systemy](https://img.shields.io/badge/systemy-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
-![Status](https://img.shields.io/badge/status-wczesna%20wersja-yellow)
-![Licencja](https://img.shields.io/badge/licencja-GPL--3.0-green)
-
-[English](README.md) · **Polski**
-
-<img src="docs/screenshot.png" alt="Zrzut ekranu Rustify" width="900" />
-
-<sub>Poglądowa makieta z przykładową zawartością.</sub>
-
-</div>
+<p align="center">
+  <a href="README.md"><b>English</b></a> ·
+  <a href="https://github.com/ItsSKYT/rustify/releases/latest"><b>Pobierz</b></a> ·
+  <a href="#funkcje"><b>Funkcje</b></a> ·
+  <a href="#pierwsze-kroki"><b>Pierwsze kroki</b></a> ·
+  <a href="#skróty-klawiszowe"><b>Skróty</b></a> ·
+  <a href="#rozwiązywanie-problemów"><b>Problemy</b></a>
+</p>
 
 ---
+
+**Rustify** to lekki desktopowy klient Spotify napisany w Rust + [GPUI](https://www.gpui.rs/). Ta sama muzyka, ta sama biblioteka, ułamek pamięci.
+
+> [!NOTE]
+> Wczesna wersja. Potrzebujesz **Spotify Premium** i odtwarzacza **Soloist** od Spotify ([skąd go wziąć](#2-soloist)).
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="Rustify" width="100%"><br>
+  <sub>Poglądowa makieta z przykładową zawartością.</sub>
+</p>
 
 ## Po co?
 
@@ -43,56 +49,70 @@ Muzykę odtwarza **Spotify Soloist**, oficjalny odtwarzacz Spotify bez interfejs
 
 ## Funkcje
 
-**Słuchanie**
-- 🎵 Odtwarzanie przez Spotify Soloist (oficjalny, jakość Premium)
-- ⏯️ Play / pauza / przewijanie / następny / poprzedni, głośność z wyciszaniem
-- 🔀 Losowo, 🔁 powtarzanie (wszystko / jeden), kolejka z „dodaj do kolejki” i przeskakiwaniem
-- 🎧 **AI DJ**: DJ Spotify z zapowiedziami głosowymi, odtwarzany przez oficjalny odtwarzacz Spotify
-- 🔀 **Inteligentne odtwarzanie losowe**: wplata w kolejkę rekomendacje pasujące do playlisty (oznaczone ✨)
-- 📻 Radio utworu i **autoodtwarzanie**: gdy kolejka się skończy, gra podobna muzyka
-- 📱 **Urządzenia Spotify Connect**: lista Twoich urządzeń i przenoszenie odtwarzania między nimi
-- ⏯️ **Kontynuacja słuchania**: po uruchomieniu czeka ostatni utwór (także z telefonu), zatrzymany
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Słuchanie
+
+- Odtwarzanie przez Spotify Soloist (oficjalny, jakość Premium)
+- Play / pauza / przewijanie / następny / poprzedni, głośność z wyciszaniem
+- Losowo, powtarzanie (wszystko / jeden), kolejka z „dodaj do kolejki” i przeskakiwaniem
+- **AI DJ**: DJ Spotify z zapowiedziami głosowymi, odtwarzany przez oficjalny odtwarzacz Spotify
+- **Inteligentne odtwarzanie losowe**: wplata w kolejkę rekomendacje pasujące do playlisty (oznaczone ✨)
+- Radio utworu i **autoodtwarzanie**: gdy kolejka się skończy, gra podobna muzyka
+- **Urządzenia Spotify Connect**: lista Twoich urządzeń i przenoszenie odtwarzania między nimi
+- **Kontynuacja słuchania**: po uruchomieniu czeka ostatni utwór (także z telefonu), zatrzymany
   w miejscu przerwania; „Słuchaj tutaj” przejmuje to, co gra na innym urządzeniu
-- ⌨️ Globalne **klawisze multimedialne** (Windows) / **MPRIS** z informacją o utworze (Linux) i skróty klawiszowe
-- 🎤 Zsynchronizowane **teksty piosenek** z podświetloną linijką (kliknięcie linijki przewija utwór)
-- 🎙️ Podcasty: strony podcastów i odcinki
+- Globalne **klawisze multimedialne** (Windows) / **MPRIS** z informacją o utworze (Linux) i skróty klawiszowe
+- Zsynchronizowane **teksty piosenek** z podświetloną linijką (kliknięcie linijki przewija utwór)
+- Podcasty: strony podcastów i odcinki
 
-**Twoja biblioteka**
-- ❤️ Polubione utwory, playlisty, zapisane albumy, obserwowani wykonawcy, zapisane podcasty
-- ✅ Wypełnione serduszka przy polubionych i ptaszek przy utworach, które już są na Twoich playlistach
-- ✏️ Edycja playlist: tworzenie, zmiana nazwy, usuwanie, dodawanie i usuwanie utworów, **przeciąganie, by zmienić kolejność**
-- 🔎 Filtrowanie i sortowanie playlisty, ostatnie wyszukiwania
-- 👥 Panel aktywności znajomych
-- 🪟 Zapamiętuje rozmiar i pozycję okna
+</td>
+<td width="50%" valign="top">
 
-**Przeglądanie**
-- 🏠 Strona główna z ostatnio odtwarzanymi, Twoimi albumami, wykonawcami i playlistami
-- 🔍 Wyszukiwanie utworów, albumów i wykonawców (+ playlisty i podcasty, gdy są dostępne)
-- 🎤 Strony wykonawców: popularne utwory, albumy, single, „Fani lubią też” i biografia
-- 💿 Strony albumów, kolor nagłówka dobierany do okładki
-- ✨ Płynne animacje stron, paneli, menu i komunikatów (tylko w trakcie animacji, bez obciążania procesora w spoczynku)
-- 🌍 Interfejs po **angielsku, polsku, niemiecku i hiszpańsku** (według języka Windows, zmiana w Ustawieniach)
+### Twoja biblioteka
+
+- Polubione utwory, playlisty, zapisane albumy, obserwowani wykonawcy, zapisane podcasty
+- Wypełnione serduszka przy polubionych i ptaszek przy utworach, które już są na Twoich playlistach
+- Edycja playlist: tworzenie, zmiana nazwy, usuwanie, dodawanie i usuwanie utworów, **przeciąganie, by zmienić kolejność**
+- Filtrowanie i sortowanie playlisty, ostatnie wyszukiwania
+- Panel aktywności znajomych
+- Zapamiętuje rozmiar i pozycję okna
+
+### Przeglądanie
+
+- Strona główna z ostatnio odtwarzanymi, Twoimi albumami, wykonawcami i playlistami
+- Wyszukiwanie utworów, albumów i wykonawców (+ playlisty i podcasty, gdy są dostępne)
+- Strony wykonawców: popularne utwory, albumy, single, „Fani lubią też” i biografia
+- Strony albumów, kolor nagłówka dobierany do okładki
+- Płynne animacje stron, paneli, menu i komunikatów (tylko w trakcie animacji, bez obciążania procesora w spoczynku)
+- Interfejs po **angielsku, polsku, niemiecku i hiszpańsku** (według języka Windows, zmiana w Ustawieniach)
+
+</td>
+</tr>
+</table>
 
 ## Jak to działa
 
+```mermaid
+flowchart LR
+    UI["Interfejs GPUI<br/>ui.rs"] <--> B["Backend<br/>core.rs, internal.rs"]
+    B <-- "HTTPS" --> A["Wewnętrzne API<br/>Spotify"]
+    B <-- "WebSocket, 127.0.0.1" --> S["Spotify Soloist<br/>odtwarza dźwięk"]
+
+    classDef main fill:#f0743b,stroke:#f0743b,color:#0a0a0a
+    classDef spare fill:#2a1208,stroke:#f0743b,color:#ffffff
+    class UI,B main
+    class A,S spare
 ```
-┌──────────────────────────── Rustify.exe ────────────────────────────┐
-│  Interfejs GPUI (ui.rs)                                               │
-│        │  komendy / zdarzenia (kanały)                                │
-│  Wątek backendu (tokio)                                               │
-│   ├─ core.rs       logowanie OAuth 2.0 + PKCE, odświeżanie tokenu,    │
-│   │                klient HTTPS wewnętrznego API Spotify              │
-│   │                (max 6 równoległych zapytań, ponawianie)           │
-│   ├─ internal.rs   biblioteka, playlisty, albumy, wykonawcy,          │
-│   │                podcasty, wyszukiwanie, radio, teksty, edycja      │
-│   ├─ collection.rs polubione / zapisane albumy / obserwowani          │
-│   └─ soloist.rs    uruchamia soloist.exe i steruje nim przez          │
-│                    lokalny WebSocket (tylko 127.0.0.1)                │
-└───────────────────────────────────────────────────────────────────────┘
-                         │                         │
-              wewnętrzne API Spotify        soloist.exe (oficjalny)
-                     (HTTPS)                 odtwarza dźwięk
-```
+
+| Moduł | Co robi |
+|---|---|
+| `core.rs` | Logowanie OAuth 2.0 + PKCE, odświeżanie tokenu, klient HTTPS (maks. 6 zapytań naraz, ponawianie) |
+| `internal.rs` | Biblioteka, playlisty, albumy, wykonawcy, podcasty, wyszukiwanie, radio, teksty, edycja playlist |
+| `collection.rs` | Polubione utwory, zapisane albumy, obserwowani wykonawcy |
+| `soloist.rs` | Uruchamia Soloist i steruje nim przez lokalny WebSocket |
 
 - **Bez librespot w działaniu.** Rustify ma własny mały rdzeń. Z librespot wzięte są tylko
   schematy protobuf (licencja MIT, kompilowane przy budowaniu).
@@ -128,8 +148,8 @@ Muzykę odtwarza **Spotify Soloist**, oficjalny odtwarzacz Spotify bez interfejs
 **Albo zbuduj samodzielnie** aktualnym stabilnym Rustem:
 
 ```sh
-git clone <to repozytorium>
-cd Rustify
+git clone https://github.com/ItsSKYT/rustify.git
+cd rustify
 cargo build --release      # → target/release/rustify(.exe)
 ```
 
@@ -157,6 +177,7 @@ a wypchnięcie tagu, np. `v0.1.0`, tworzy szkic wydania z gotowymi paczkami.
    | Linux | `~/.cache/rustify/soloist/` |
    | macOS | `~/Library/Caches/rustify/soloist/` (potem `xattr -d com.apple.quarantine soloist`) |
 
+> [!IMPORTANT]
 > Paczki Soloist i klucze API są osobiste. Spotify nie pozwala ich rozpowszechniać,
 > dlatego Rustify nigdy nie zawiera Soloist.
 
@@ -239,9 +260,12 @@ Wylogowanie z Rustify usuwa zapisany token odświeżania.
 Dla programistów: ustaw `set RUSTIFY_SELFTEST=1` przed uruchomieniem Rustify. Sprawdzi wtedy
 każde wywołanie wewnętrznego API na Twoim koncie (tylko odczyt) i zapisze w logu same liczby.
 
-## Struktura projektu
+<details>
+<summary><b>Struktura projektu</b></summary>
 
-```
+<br>
+
+```text
 src/
   main.rs        start aplikacji, jedna instancja, okno
   ui.rs          cały interfejs GPUI
@@ -262,6 +286,8 @@ assets/          ikona aplikacji
 packaging/       plik .desktop i skrypt instalacyjny dla Linuksa, Info.plist dla macOS
 .github/         workflowy CI i wydań
 ```
+
+</details>
 
 ## Zastrzeżenia
 

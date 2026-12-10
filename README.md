@@ -1,28 +1,34 @@
-<div align="center">
+<p align="center">
+  <a href="https://github.com/ItsSKYT/rustify/releases/latest"><img src=".github/readme/banner.webp" alt="Rustify: a lightweight Spotify client" width="100%"></a>
+</p>
 
-<img src="assets/rustify.png" width="140" alt="Rustify logo" />
+<p align="center">
+  <img alt="Rust 2024" src="https://img.shields.io/badge/Rust-2024-f0743b?style=for-the-badge&logo=rust&logoColor=white&labelColor=0a0a0a">
+  <img alt="Release" src="https://img.shields.io/github/v/release/ItsSKYT/rustify?label=Release&style=for-the-badge&logo=github&logoColor=white&labelColor=0a0a0a&color=f0743b">
+  <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/ItsSKYT/rustify/ci.yml?branch=main&label=CI&style=for-the-badge&logo=githubactions&logoColor=white&labelColor=0a0a0a&color=f0743b">
+  <img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-f0743b?style=for-the-badge&logo=gnu&logoColor=white&labelColor=0a0a0a">
+</p>
 
-# Rustify
-
-**A lightweight Spotify desktop client written in Rust + [GPUI](https://www.gpui.rs/).**
-Same music, same library — a fraction of the memory.
-
-![Rust](https://img.shields.io/badge/Rust-2024-orange?logo=rust)
-![GPUI](https://img.shields.io/badge/UI-GPUI-blue)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
-![Status](https://img.shields.io/badge/status-early%20preview-yellow)
-![License](https://img.shields.io/badge/license-GPL--3.0-green)
-
-**English** · [Polski](README.pl.md)
-
-<img src="docs/screenshot.png" alt="Rustify screenshot" width="900" />
-
-<sub>Illustrative mockup with sample content.</sub>
-
-</div>
+<p align="center">
+  <a href="README.pl.md"><b>Polski</b></a> ·
+  <a href="https://github.com/ItsSKYT/rustify/releases/latest"><b>Download</b></a> ·
+  <a href="#features"><b>Features</b></a> ·
+  <a href="#getting-started"><b>Getting started</b></a> ·
+  <a href="#keyboard-shortcuts"><b>Shortcuts</b></a> ·
+  <a href="#troubleshooting"><b>Troubleshooting</b></a>
+</p>
 
 ---
+
+**Rustify** is a lightweight Spotify desktop client written in Rust + [GPUI](https://www.gpui.rs/). Same music, same library, a fraction of the memory.
+
+> [!NOTE]
+> Early preview. You need **Spotify Premium** and Spotify's own **Soloist** player ([how to get it](#2-get-soloist)).
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="Rustify" width="100%"><br>
+  <sub>Illustrative mockup with sample content.</sub>
+</p>
 
 ## Why?
 
@@ -43,56 +49,70 @@ of a small, hand-written Rust core that talks to Spotify over plain HTTPS. Audio
 
 ## Features
 
-**Listening**
-- 🎵 Playback through Spotify Soloist (official, Premium quality)
-- ⏯️ Play / pause / seek / next / previous, volume with mute
-- 🔀 Shuffle, 🔁 repeat (all / one), queue with "add to queue" and jump-to
-- 🎧 **AI DJ** — Spotify's DJ with its voice introductions, played by Spotify's own player
-- 🔀 **Smart shuffle** — mixes recommendations that fit the playlist into the queue (marked with ✨)
-- 📻 Track radio and **autoplay** — when your queue ends, similar music keeps playing
-- 📱 **Spotify Connect devices** — see your devices and move playback between them
-- ⏯️ **Picks up where you left off** — the last song (also from your phone) is ready, paused, at start-up;
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Listening
+
+- Playback through Spotify Soloist (official, Premium quality)
+- Play / pause / seek / next / previous, volume with mute
+- Shuffle, repeat (all / one), queue with "add to queue" and jump-to
+- **AI DJ** — Spotify's DJ with its voice introductions, played by Spotify's own player
+- **Smart shuffle** — mixes recommendations that fit the playlist into the queue (marked with ✨)
+- Track radio and **autoplay** — when your queue ends, similar music keeps playing
+- **Spotify Connect devices** — see your devices and move playback between them
+- **Picks up where you left off** — the last song (also from your phone) is ready, paused, at start-up;
   "Listen here" takes over what is playing on another device
-- ⌨️ Global **media keys** (Windows) / **MPRIS** with now-playing info (Linux) and keyboard shortcuts
-- 🎤 Synced **lyrics** with the current line highlighted (click a line to seek)
-- 🎙️ Podcasts: show pages and episodes
+- Global **media keys** (Windows) / **MPRIS** with now-playing info (Linux) and keyboard shortcuts
+- Synced **lyrics** with the current line highlighted (click a line to seek)
+- Podcasts: show pages and episodes
 
-**Your library**
-- ❤️ Liked Songs, playlists, saved albums, followed artists, saved podcasts
-- ✅ Filled hearts for liked tracks and a check mark for tracks already in your playlists
-- ✏️ Playlist editing: create, rename, delete, add / remove tracks, **drag & drop to reorder**
-- 🔎 Filter and sort inside a playlist, recent searches
-- 👥 Friend activity panel
-- 🪟 Remembers window size and position
+</td>
+<td width="50%" valign="top">
 
-**Browsing**
-- 🏠 Home with recently played, your albums, artists and playlists
-- 🔍 Search for tracks, albums, artists (+ playlists and podcasts when available)
-- 🎤 Artist pages with popular tracks, albums, singles, "fans also like" and biography
-- 💿 Album pages, header colors taken from the cover art
-- ✨ Smooth page, panel, menu and toast animations (only while animating, no idle CPU)
-- 🌍 Interface in **English, Polski, Deutsch and Español** (follows your Windows language, switchable in Settings)
+### Your library
+
+- Liked Songs, playlists, saved albums, followed artists, saved podcasts
+- Filled hearts for liked tracks and a check mark for tracks already in your playlists
+- Playlist editing: create, rename, delete, add / remove tracks, **drag & drop to reorder**
+- Filter and sort inside a playlist, recent searches
+- Friend activity panel
+- Remembers window size and position
+
+### Browsing
+
+- Home with recently played, your albums, artists and playlists
+- Search for tracks, albums, artists (+ playlists and podcasts when available)
+- Artist pages with popular tracks, albums, singles, "fans also like" and biography
+- Album pages, header colors taken from the cover art
+- Smooth page, panel, menu and toast animations (only while animating, no idle CPU)
+- Interface in **English, Polski, Deutsch and Español** (follows your Windows language, switchable in Settings)
+
+</td>
+</tr>
+</table>
 
 ## How it works
 
+```mermaid
+flowchart LR
+    UI["GPUI interface<br/>ui.rs"] <--> B["Backend<br/>core.rs, internal.rs"]
+    B <-- "HTTPS" --> A["Spotify<br/>internal API"]
+    B <-- "WebSocket, 127.0.0.1" --> S["Spotify Soloist<br/>plays the audio"]
+
+    classDef main fill:#f0743b,stroke:#f0743b,color:#0a0a0a
+    classDef spare fill:#2a1208,stroke:#f0743b,color:#ffffff
+    class UI,B main
+    class A,S spare
 ```
-┌──────────────────────────── Rustify.exe ────────────────────────────┐
-│  GPUI front-end (ui.rs)                                               │
-│        │  commands / events (channels)                                │
-│  Backend thread (tokio)                                               │
-│   ├─ core.rs       OAuth 2.0 + PKCE login, token refresh,             │
-│   │                HTTPS client for Spotify's internal API            │
-│   │                (6 parallel requests max, retries, back-off)       │
-│   ├─ internal.rs   library, playlists, albums, artists, podcasts,     │
-│   │                search, radio, lyrics, playlist editing            │
-│   ├─ collection.rs Liked Songs / saved albums / followed artists      │
-│   └─ soloist.rs    starts soloist.exe and drives it over a local      │
-│                    WebSocket (127.0.0.1 only)                         │
-└───────────────────────────────────────────────────────────────────────┘
-                         │                         │
-                 Spotify internal API        soloist.exe (official)
-                     (HTTPS)                  plays the audio
-```
+
+| Module | What it does |
+|---|---|
+| `core.rs` | OAuth 2.0 + PKCE login, token refresh, HTTPS client (6 parallel requests max, retries, back-off) |
+| `internal.rs` | Library, playlists, albums, artists, podcasts, search, radio, lyrics, playlist editing |
+| `collection.rs` | Liked Songs, saved albums, followed artists |
+| `soloist.rs` | Starts Soloist and drives it over a local WebSocket |
 
 - **No librespot at runtime.** Rustify has its own small core. Only the protobuf schemas
   are reused (vendored from librespot under MIT, compiled at build time).
@@ -128,8 +148,8 @@ of a small, hand-written Rust core that talks to Spotify over plain HTTPS. Audio
 **Or build it yourself** with a recent stable Rust toolchain:
 
 ```sh
-git clone <this repository>
-cd Rustify
+git clone https://github.com/ItsSKYT/rustify.git
+cd rustify
 cargo build --release      # → target/release/rustify(.exe)
 ```
 
@@ -157,6 +177,7 @@ like `v0.1.0` publishes a draft release with ready-made packages.
    | Linux | `~/.cache/rustify/soloist/` |
    | macOS | `~/Library/Caches/rustify/soloist/` (then run `xattr -d com.apple.quarantine soloist` on it) |
 
+> [!IMPORTANT]
 > Soloist binaries and API keys are personal. Spotify does not allow redistributing them,
 > so Rustify never ships Soloist.
 
@@ -236,9 +257,12 @@ Logging out from Rustify removes the stored refresh token.
 Developers can run `set RUSTIFY_SELFTEST=1` before starting Rustify: it exercises every
 internal API call against your account (read-only) and writes the results, counts only, to the log.
 
-## Project layout
+<details>
+<summary><b>Project layout</b></summary>
 
-```
+<br>
+
+```text
 src/
   main.rs        app entry, single-instance guard, window
   ui.rs          the whole GPUI interface
@@ -259,6 +283,8 @@ assets/          app icon
 packaging/       Linux .desktop + install script, macOS Info.plist
 .github/         CI and release workflows
 ```
+
+</details>
 
 ## Disclaimer
 
