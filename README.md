@@ -143,7 +143,7 @@ flowchart LR
 |---|---|---|
 | Windows | `Rustify-windows-x64.zip` | Unzip anywhere and run `rustify.exe`. |
 | Linux | `Rustify-linux-x64.tar.gz` / `-arm64` | Unpack and run `./install.sh` (installs to `~/.local`, adds a menu entry), or just run `./rustify`. |
-| macOS | `Rustify-macos-arm64.zip` | Unzip and move **Rustify.app** to Applications. The app is not notarized: the first time, right-click → **Open** (or run `xattr -dr com.apple.quarantine /Applications/Rustify.app`). |
+| macOS | `Rustify-macos-arm64.zip` | Run `brew install --cask itsskyt/tap/rustify`, or unzip and move **Rustify.app** to Applications. The app is not notarized: the first time, right-click → **Open** (or run `xattr -dr com.apple.quarantine /Applications/Rustify.app`). |
 
 **Or build it yourself** with a recent stable Rust toolchain:
 

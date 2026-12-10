@@ -143,7 +143,7 @@ flowchart LR
 |---|---|---|
 | Windows | `Rustify-windows-x64.zip` | Rozpakuj gdziekolwiek i uruchom `rustify.exe`. |
 | Linux | `Rustify-linux-x64.tar.gz` / `-arm64` | Rozpakuj i uruchom `./install.sh` (instaluje do `~/.local` i dodaje skrót w menu) albo po prostu `./rustify`. |
-| macOS | `Rustify-macos-arm64.zip` | Rozpakuj i przenieś **Rustify.app** do Aplikacji. Aplikacja nie jest notaryzowana: za pierwszym razem kliknij prawym → **Otwórz** (albo `xattr -dr com.apple.quarantine /Applications/Rustify.app`). |
+| macOS | `Rustify-macos-arm64.zip` | Wpisz `brew install --cask itsskyt/tap/rustify` albo rozpakuj i przenieś **Rustify.app** do Aplikacji. Aplikacja nie jest notaryzowana: za pierwszym razem kliknij prawym → **Otwórz** (albo `xattr -dr com.apple.quarantine /Applications/Rustify.app`). |
 
 **Albo zbuduj samodzielnie** aktualnym stabilnym Rustem:
 
