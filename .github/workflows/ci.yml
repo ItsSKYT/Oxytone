@@ -36,7 +36,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev \
-            libfontconfig-dev libfreetype-dev libx11-xcb-dev libxcb1-dev libzstd-dev
+            libfontconfig-dev libfreetype-dev libx11-xcb-dev libxcb1-dev libzstd-dev libasound2-dev
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -46,4 +46,4 @@ jobs:
         run: cargo build --release --locked
 
       - name: Test
-        run: cargo test --release --locked
+        run: cargo test --release --locked -p oxytone -p oxytone-audio

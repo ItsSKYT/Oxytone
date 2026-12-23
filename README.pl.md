@@ -108,7 +108,7 @@ W Debianie i Ubuntu najpierw zainstaluj:
 
 ```sh
 sudo apt install pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
-  libvulkan-dev libfontconfig-dev libfreetype-dev libx11-xcb-dev libxcb1-dev libzstd-dev
+  libvulkan-dev libfontconfig-dev libfreetype-dev libx11-xcb-dev libxcb1-dev libzstd-dev libasound2-dev
 ```
 
 </details>
