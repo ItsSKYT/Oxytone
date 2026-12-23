@@ -156,7 +156,7 @@ jobs:
           | macOS 13+ (Apple Silicon) | `Oxytone-macos-arm64.zip` |
 
           Unpack, start Oxytone and log in with Spotify. Nothing else to install.
-          See CHANGELOG.md for what is new.
+          What is new: [CHANGELOG](https://github.com/ItsSKYT/Oxytone/blob/main/CHANGELOG.md).
 
           macOS: the app is not notarized. Before the first start, run
           `xattr -dr com.apple.quarantine /Applications/Oxytone.app`.

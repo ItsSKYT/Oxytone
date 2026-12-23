@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (not released yet)
+## 0.3.0 (23 December 2026)
 
 The app is now called **Oxytone**. It used to be Rustify. Your settings and login move over by themselves.
 
