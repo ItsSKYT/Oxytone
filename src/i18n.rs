@@ -1,4 +1,4 @@
-//! Translations. The Polish text is the lookup key (Rustify was written in Polish first);
+//! Translations. The Polish text is the lookup key (Oxytone was written in Polish first);
 //! each row gives English, German and Spanish. Missing keys fall back to the key itself.
 //! `{}` marks a value inserted by `trf`, in order.
 
@@ -113,24 +113,131 @@ fn table() -> &'static HashMap<&'static str, Row> {
     })
 }
 
+
 #[rustfmt::skip]
 const ROWS: &[(&str, &str, &str, &str)] = &[
+    ("Postać wymyślona na potrzeby trybu demo.", "A fictional artist created for demo mode.", "Eine fiktive Künstlerfigur für den Demomodus.", "Artista ficticio creado para el modo de demostración."),
+    ("{} godz. {} min", "{} h {} min", "{} Std. {} Min.", "{} h {} min"),
+    ("{} odtw.", "{} plays", "{} Wiedergaben", "{} reproducciones"),
+    ("Uruchamianie Soloist…", "Starting Soloist…", "Soloist wird gestartet…", "Iniciando Soloist…"),
+    ("Spotify Connect (eksperymentalne)", "Spotify Connect (experimental)", "Spotify Connect (experimentell)", "Spotify Connect (experimental)"),
+    ("Wyłączone. Wymaga wbudowanego odtwarzacza i zalogowania.", "Off. Requires the built-in player and sign-in.", "Aus. Erfordert den integrierten Player und eine Anmeldung.", "Desactivado. Requiere el reproductor integrado y haber iniciado sesión."),
+    ("Oczekiwanie na rejestrację Oxytone w Spotify.", "Waiting for Spotify to register Oxytone.", "Oxytone wartet auf die Registrierung bei Spotify.", "Esperando a que Spotify registre Oxytone."),
+    ("Zarejestrowano w Spotify. Zdalne sterowanie dotyczy tylko wczytanego utworu.", "Registered with Spotify. Remote controls are limited to the loaded track.", "Bei Spotify registriert. Die Fernsteuerung ist auf den geladenen Titel beschränkt.", "Registrado en Spotify. El control remoto solo funciona con la pista cargada."),
+    ("Nie udało się sprawdzić aktualizacji: {}", "Could not check for updates: {}", "Updates konnten nicht geprüft werden: {}", "No se pudo buscar actualizaciones: {}"),
+    ("Pliki lokalne wymagają wbudowanego silnika.", "Local files need the built-in engine.", "Lokale Dateien brauchen die eingebaute Engine.", "Los archivos locales necesitan el motor integrado."),
+    ("Plik lokalny", "Local file", "Lokale Datei", "Archivo local"),
+    ("Pliki lokalne", "Local files", "Lokale Dateien", "Archivos locales"),
+    ("Nie wybrano folderu", "No folder selected", "Kein Ordner ausgewählt", "Ninguna carpeta elegida"),
+    ("Wpisz polecenie, tytuł lub wykonawcę", "Type a command, title or artist", "Befehl, Titel oder Künstler eingeben", "Escribe un comando, título o artista"),
+    ("ID aplikacji Discord", "Discord application ID", "Discord-Anwendungs-ID", "ID de aplicación de Discord"),
+    ("Zmień folder", "Change folder", "Ordner ändern", "Cambiar carpeta"),
+    ("Usuń z kolejki", "Remove from queue", "Aus der Warteschlange entfernen", "Quitar de la cola"),
+    ("Odtwórz jako następny", "Play next", "Als Nächstes abspielen", "Reproducir a continuación"),
+    ("Zagra jako następny", "Playing next", "Läuft als Nächstes", "Sonará a continuación"),
+    ("Losowo", "Shuffle", "Zufällig", "Aleatorio"),
+    ("Poprzedni", "Previous", "Zurück", "Anterior"),
+    ("Następny", "Next", "Weiter", "Siguiente"),
+    ("Powtarzanie", "Repeat", "Wiederholen", "Repetir"),
+    ("Wycisz", "Mute", "Stumm", "Silenciar"),
+    ("Polub", "Like", "Gefällt mir", "Me gusta"),
+    ("Pętla: pierwszy klik – początek, drugi – koniec", "Loop: first click sets the start, second the end", "Schleife: erster Klick Anfang, zweiter Ende", "Bucle: el primer clic marca el inicio, el segundo el final"),
+    ("Wyłącznik czasowy", "Sleep timer", "Sleep-Timer", "Temporizador"),
+    ("Dźwięk", "Sound", "Klang", "Sonido"),
+    ("Tekst na całym ekranie", "Full-page lyrics", "Songtext groß anzeigen", "Letra a pantalla completa"),
+    ("Mini odtwarzacz", "Mini player", "Mini-Player", "Minirreproductor"),
+    ("Wybierz coś do posłuchania", "Pick something to play", "Wähle etwas zum Anhören", "Elige algo para escuchar"),
+    ("Tekst", "Lyrics", "Text", "Letra"),
+    ("Urządzenia", "Devices", "Geräte", "Dispositivos"),
+    ("Znajomi", "Friends", "Freunde", "Amigos"),
+    ("Za {} min", "In {} min", "In {} Min.", "En {} min"),
+    ("Muzyka ucichnie za {} min", "Music will stop in {} min", "Musik stoppt in {} Min.", "La música parará en {} min"),
+    ("Po tym utworze", "After this song", "Nach diesem Song", "Después de esta canción"),
+    ("Wyłącz", "Turn off", "Ausschalten", "Desactivar"),
+    ("Dziś z muzyką: {}", "Listening today: {}", "Heute gehört: {}", "Hoy has escuchado: {}"),
+    ("Wróć do słuchania", "Pick up where you left off", "Weiterhören", "Sigue escuchando"),
+    ("Odtwarzaj", "Play", "Abspielen", "Reproducir"),
+    ("Ostatnio grane utwory", "Recently played songs", "Zuletzt gespielte Songs", "Canciones recientes"),
+    ("Brak", "None", "Keiner", "Ninguno"),
+    ("Pod wodą", "Underwater", "Unter Wasser", "Bajo el agua"),
+    ("Fala pod wodą", "Underwater wave", "Unterwasserwelle", "Ola submarina"),
+    ("Telefon", "Telephone", "Telefon", "Teléfono"),
+    ("Echo", "Echo", "Echo", "Eco"),
+    ("Chorus", "Chorus", "Chorus", "Coro"),
+    ("Pogłos", "Reverb", "Hall", "Reverberación"),
+    ("Domyślne urządzenie systemu", "System default", "Systemstandard", "Predeterminado del sistema"),
+    ("Korektor, efekty i wybór wyjścia działają z wbudowanym silnikiem. Zmień silnik w Ustawieniach.", "The equalizer, effects and output choice work with the built-in engine. Change the engine in Settings.", "Equalizer, Effekte und Ausgabewahl funktionieren mit der eingebauten Engine. Ändere sie in den Einstellungen.", "El ecualizador, los efectos y la salida funcionan con el motor integrado. Cámbialo en Ajustes."),
+    ("Korektor", "Equalizer", "Equalizer", "Ecualizador"),
+    ("Efekty", "Effects", "Effekte", "Efectos"),
+    ("Wyjście audio", "Audio output", "Audioausgabe", "Salida de audio"),
+    ("Statystyki", "Statistics", "Statistik", "Estadísticas"),
+    ("Liczone na tym komputerze i nigdzie niewysyłane.", "Counted on this computer and never sent anywhere.", "Wird auf diesem Computer gezählt und nirgendwohin gesendet.", "Se cuentan en este equipo y no se envían a ningún sitio."),
+    ("Puść coś – pierwsze liczby pojawią się po chwili.", "Play something and the first numbers will show up shortly.", "Spiel etwas ab, dann erscheinen bald die ersten Zahlen.", "Reproduce algo y pronto aparecerán las primeras cifras."),
+    ("Statystyki są wyłączone. Włączysz je w Ustawieniach.", "Statistics are off. Turn them on in Settings.", "Die Statistik ist aus. Du kannst sie in den Einstellungen einschalten.", "Las estadísticas están desactivadas. Actívalas en Ajustes."),
+    ("dzisiaj", "today", "heute", "hoy"),
+    ("ostatnie 7 dni", "last 7 days", "letzte 7 Tage", "últimos 7 días"),
+    ("łącznie", "in total", "insgesamt", "en total"),
+    ("dni z rzędu", "days in a row", "Tage in Folge", "días seguidos"),
+    ("Najczęściej grane", "Most played", "Am meisten gespielt", "Más escuchadas"),
+    ("Dzień po dniu", "Day by day", "Tag für Tag", "Día a día"),
+    ("O jakiej porze słuchasz", "When you listen", "Wann du hörst", "A qué hora escuchas"),
+    ("Wykonawcy według czasu", "Artists by time", "Künstler nach Zeit", "Artistas por tiempo"),
+    ("Polecenie", "Command", "Befehl", "Comando"),
+    ("Strona", "Page", "Seite", "Página"),
+    ("Start", "Home", "Start", "Inicio"),
+    ("Odtwarzaj / wstrzymaj", "Play / pause", "Abspielen / Pause", "Reproducir / pausar"),
+    ("Następny utwór", "Next song", "Nächster Song", "Canción siguiente"),
+    ("Poprzedni utwór", "Previous song", "Vorheriger Song", "Canción anterior"),
+    ("Zmień tryb losowy", "Change shuffle mode", "Zufallsmodus ändern", "Cambiar modo aleatorio"),
+    ("Zmień powtarzanie", "Change repeat mode", "Wiederholung ändern", "Cambiar repetición"),
+    ("Pokaż lub ukryj panel odtwarzacza", "Show or hide the player panel", "Player-Bereich ein- oder ausblenden", "Mostrar u ocultar el panel del reproductor"),
+    ("Pokaż lub ukryj bibliotekę", "Show or hide the library", "Bibliothek ein- oder ausblenden", "Mostrar u ocultar la biblioteca"),
+    ("Włącz lub wyłącz korektor", "Turn the equalizer on or off", "Equalizer ein- oder ausschalten", "Activar o desactivar el ecualizador"),
+    ("Wyłącz muzykę za {} min", "Stop the music in {} min", "Musik in {} Min. stoppen", "Parar la música en {} min"),
+    ("Motyw: {}", "Theme: {}", "Design: {}", "Tema: {}"),
+    ("Szukaj „{}” w Spotify", "Search Spotify for “{}”", "„{}“ auf Spotify suchen", "Buscar «{}» en Spotify"),
+    ("Konto i ustawienia", "Account and settings", "Konto und Einstellungen", "Cuenta y ajustes"),
+    ("Paleta poleceń", "Command palette", "Befehlspalette", "Paleta de comandos"),
+    ("Nikt jeszcze nie dodał tekstu do tego utworu.", "Nobody has added lyrics for this song yet.", "Für diesen Song gibt es noch keinen Text.", "Nadie ha añadido aún la letra de esta canción."),
+    ("Wskaż folder z muzyką (MP3, FLAC, OGG, WAV, M4A). Teksty z plików .lrc o tej samej nazwie pokażą się same.", "Choose a folder with music (MP3, FLAC, OGG, WAV, M4A). Lyrics from .lrc files with the same name show up on their own.", "Wähle einen Ordner mit Musik (MP3, FLAC, OGG, WAV, M4A). Texte aus gleichnamigen .lrc-Dateien erscheinen automatisch.", "Elige una carpeta con música (MP3, FLAC, OGG, WAV, M4A). Las letras de archivos .lrc con el mismo nombre aparecen solas."),
+    ("Wybierz folder", "Choose folder", "Ordner wählen", "Elegir carpeta"),
+    ("Wygląd", "Appearance", "Aussehen", "Apariencia"),
+    ("Kolor z okładki", "Colour from the cover", "Farbe vom Cover", "Color de la portada"),
+    ("Tło okna przybiera kolor okładki granego utworu.", "The window takes on the colour of the playing cover.", "Das Fenster nimmt die Farbe des laufenden Covers an.", "La ventana toma el color de la portada que suena."),
+    ("Prywatność i dodatki", "Privacy and extras", "Datenschutz und Extras", "Privacidad y extras"),
+    ("Teksty z LRCLIB", "Lyrics from LRCLIB", "Texte von LRCLIB", "Letras de LRCLIB"),
+    ("Gdy Spotify nie ma tekstu, tytuł, wykonawca i długość utworu trafiają do lrclib.net.", "When Spotify has no lyrics, the song's title, artist and length are sent to lrclib.net.", "Wenn Spotify keinen Text hat, werden Titel, Künstler und Länge an lrclib.net gesendet.", "Si Spotify no tiene la letra, el título, el artista y la duración se envían a lrclib.net."),
+    ("Statystyki słuchania", "Listening statistics", "Hörstatistik", "Estadísticas de escucha"),
+    ("Zapisywane tylko na tym komputerze.", "Stored only on this computer.", "Nur auf diesem Computer gespeichert.", "Se guardan solo en este equipo."),
+    ("Usuń statystyki", "Delete statistics", "Statistik löschen", "Borrar estadísticas"),
+    ("Statystyki usunięte", "Statistics deleted", "Statistik gelöscht", "Estadísticas borradas"),
+    ("Status na Discordzie", "Discord status", "Discord-Status", "Estado en Discord"),
+    ("Załóż aplikację na discord.com/developers i wklej jej ID. Puste pole wyłącza status.", "Create an application at discord.com/developers and paste its ID. An empty field turns the status off.", "Lege unter discord.com/developers eine Anwendung an und füge ihre ID ein. Ein leeres Feld schaltet den Status aus.", "Crea una aplicación en discord.com/developers y pega su ID. Con el campo vacío, el estado se desactiva."),
+    ("Sprawdzam…", "Checking…", "Wird geprüft…", "Comprobando…"),
+    ("Dostępna wersja {}", "Version {} is available", "Version {} ist verfügbar", "Versión {} disponible"),
+    ("Masz najnowszą wersję", "You have the latest version", "Du hast die neueste Version", "Tienes la última versión"),
+    ("Pobierz", "Download", "Herunterladen", "Descargar"),
+    ("Sprawdź aktualizacje", "Check for updates", "Nach Updates suchen", "Buscar actualizaciones"),
+    ("Płasko", "Flat", "Neutral", "Plano"),
+    ("Więcej basu", "More bass", "Mehr Bass", "Más graves"),
+    ("Mniej basu", "Less bass", "Weniger Bass", "Menos graves"),
+    ("Wokal", "Vocals", "Gesang", "Voces"),
+    ("Jasno", "Bright", "Hell", "Brillante"),
+    ("Elektronika", "Electronic", "Elektronisch", "Electrónica"),
+    ("Akustycznie", "Acoustic", "Akustisch", "Acústico"),
+    ("Cicho i późno", "Quiet and late", "Leise und spät", "Bajito y tarde"),
+    ("Indygo", "Indigo", "Indigo", "Índigo"),
+    ("Indygo jasne", "Light indigo", "Indigo hell", "Índigo claro"),
+    ("Indygo nocą", "Indigo night", "Indigo Nacht", "Índigo noche"),
+    ("Laguna", "Lagoon", "Lagune", "Laguna"),
+    ("Miedź", "Copper", "Kupfer", "Cobre"),
+    ("Grafit", "Graphite", "Graphit", "Grafito"),
     // ---- DJ / smart shuffle / other devices
     ("DJ", "DJ", "DJ", "DJ"),
-    ("Uruchom DJ", "Start DJ", "DJ starten", "Iniciar DJ"),
-    ("Uruchamiam DJ…", "Starting DJ…", "DJ wird gestartet…", "Iniciando DJ…"),
     ("Wstrzymaj", "Pause", "Pausieren", "Pausar"),
     ("Wznów", "Resume", "Fortsetzen", "Reanudar"),
     ("Teraz gra", "Now playing", "Läuft gerade", "Sonando ahora"),
     ("Następne", "Up next", "Als Nächstes", "A continuación"),
-    ("Twój osobisty DJ od Spotify: dobiera muzykę pod Ciebie i zapowiada ją głosem.",
-     "Your personal DJ from Spotify: picks music for you and introduces it with a voice.",
-     "Dein persönlicher DJ von Spotify: wählt Musik für dich aus und moderiert sie.",
-     "Tu DJ personal de Spotify: elige música para ti y la presenta con su voz."),
-    ("DJ gra przez odtwarzacz Spotify (Soloist) i sam wybiera kolejne utwory. Przyciski „następny” i „poprzedni” sterują wtedy DJ-em.",
-     "The DJ plays through Spotify's player (Soloist) and picks the next songs itself. Next and previous then control the DJ.",
-     "Der DJ läuft über Spotifys Player (Soloist) und wählt die nächsten Songs selbst. Weiter und Zurück steuern dann den DJ.",
-     "El DJ suena a través del reproductor de Spotify (Soloist) y elige las siguientes canciones. Siguiente y anterior controlan entonces al DJ."),
     ("Słuchasz na innym urządzeniu", "Playing on another device", "Wird auf einem anderen Gerät abgespielt", "Sonando en otro dispositivo"),
     ("Słuchaj tutaj", "Listen here", "Hier hören", "Escuchar aquí"),
     ("Rekomendacja", "Recommended", "Empfehlung", "Recomendación"),
@@ -152,7 +259,7 @@ const ROWS: &[(&str, &str, &str, &str)] = &[
     // ---- login
     ("Łączenie ze Spotify…", "Connecting to Spotify…", "Verbinde mit Spotify…", "Conectando con Spotify…"),
     ("Dokończ logowanie w przeglądarce, która się otworzyła…", "Finish logging in in the browser window that just opened…", "Schließe die Anmeldung im geöffneten Browser ab…", "Termina de iniciar sesión en el navegador que se abrió…"),
-    ("Zaloguj się kontem Spotify (wymagane Premium)", "Log in with your Spotify account (Premium required)", "Melde dich mit deinem Spotify-Konto an (Premium erforderlich)", "Inicia sesión con tu cuenta de Spotify (se requiere Premium)"),
+    ("Zaloguj się kontem Spotify", "Log in with your Spotify account", "Melde dich mit deinem Spotify-Konto an", "Inicia sesión con tu cuenta de Spotify"),
     ("Otwórz ponownie przeglądarkę", "Open the browser again", "Browser erneut öffnen", "Abrir el navegador de nuevo"),
     ("Zaloguj się przez Spotify", "Log in with Spotify", "Mit Spotify anmelden", "Iniciar sesión con Spotify"),
     // ---- navigation / library
@@ -318,16 +425,17 @@ const ROWS: &[(&str, &str, &str, &str)] = &[
     ("Pobierz Soloist dla swojego systemu i wygeneruj klucz API (przycisk „Otwórz stronę Soloist”).", "Download Soloist for your system and generate an API key (the “Open the Soloist page” button).", "Lade Soloist für dein System herunter und erzeuge einen API-Schlüssel (Schaltfläche „Soloist-Seite öffnen“).", "Descarga Soloist para tu sistema y genera una clave API (botón «Abrir la página de Soloist»)."),
     ("Wskaż plik programu, wklej klucz i kliknij „Zapisz i uruchom ponownie odtwarzacz”.", "Choose the program file, paste the key and click “Save and restart the player”.", "Wähle die Programmdatei, füge den Schlüssel ein und klicke auf „Speichern und Player neu starten“.", "Elige el archivo del programa, pega la clave y pulsa «Guardar y reiniciar el reproductor»."),
     ("Otwórz Spotify na telefonie lub komputerze w tej samej sieci.", "Open Spotify on a phone or computer on the same network.", "Öffne Spotify auf einem Handy oder Computer im selben Netzwerk.", "Abre Spotify en un teléfono u ordenador de la misma red."),
-    ("Kliknij ikonę urządzeń i wybierz „Rustify”. Stan zmieni się na „Gotowy”.", "Click the devices icon and pick “Rustify”. The status changes to “Ready”.", "Tippe auf das Geräte-Symbol und wähle „Rustify“. Der Status wechselt zu „Bereit“.", "Pulsa el icono de dispositivos y elige «Rustify». El estado cambiará a «Listo»."),
+    ("Kliknij ikonę urządzeń i wybierz „Oxytone”. Stan zmieni się na „Gotowy”.", "Click the devices icon and pick “Oxytone”. The status changes to “Ready”.", "Tippe auf das Geräte-Symbol und wähle „Oxytone“. Der Status wechselt zu „Bereit“.", "Pulsa el icono de dispositivos y elige «Oxytone». El estado cambiará a «Listo»."),
     ("Parowanie robisz tylko raz – sesja zostanie zapamiętana.", "You only pair once – the session is remembered.", "Die Kopplung ist nur einmal nötig – die Sitzung wird gespeichert.", "Solo hay que vincularlo una vez: la sesión se recuerda."),
-    ("Jak sparować Rustify ze Spotify", "How to pair Rustify with Spotify", "So koppelst du Rustify mit Spotify", "Cómo vincular Rustify con Spotify"),
+    ("Jak sparować Oxytone ze Spotify", "How to pair Oxytone with Spotify", "So koppelst du Oxytone mit Spotify", "Cómo vincular Oxytone con Spotify"),
     ("Konto", "Account", "Konto", "Cuenta"),
     ("Zalogowano jako", "Logged in as", "Angemeldet als", "Sesión iniciada como"),
     ("Wyloguj", "Log out", "Abmelden", "Cerrar sesión"),
     ("Odtwarzanie (Soloist)", "Playback (Soloist)", "Wiedergabe (Soloist)", "Reproducción (Soloist)"),
-    ("Soloist to oficjalny odtwarzacz Spotify bez interfejsu. Rustify uruchamia go w tle i nim steruje.", "Soloist is Spotify's official player without a user interface. Rustify runs it in the background and controls it.", "Soloist ist der offizielle Spotify-Player ohne Oberfläche. Rustify startet ihn im Hintergrund und steuert ihn.", "Soloist es el reproductor oficial de Spotify sin interfaz. Rustify lo ejecuta en segundo plano y lo controla."),
-    ("Pamięć podręczna", "Cache", "Cache", "Caché"),
-    ("Ile miejsca na dysku Soloist może zająć na zapisane utwory. Zmiana działa po ponownym uruchomieniu odtwarzacza.", "How much disk space Soloist may use for cached songs. The change applies when the player restarts.", "Wie viel Speicherplatz Soloist für zwischengespeicherte Titel nutzen darf. Die Änderung gilt nach einem Neustart des Players.", "Cuánto espacio en disco puede usar Soloist para canciones en caché. El cambio se aplica al reiniciar el reproductor."),
+    ("Soloist to oficjalny odtwarzacz Spotify bez interfejsu. Oxytone uruchamia go w tle i nim steruje.", "Soloist is Spotify's official player without a user interface. Oxytone runs it in the background and controls it.", "Soloist ist der offizielle Spotify-Player ohne Oberfläche. Oxytone startet ihn im Hintergrund und steuert ihn.", "Soloist es el reproductor oficial de Spotify sin interfaz. Oxytone lo ejecuta en segundo plano y lo controla."),
+    ("Pamięć podręczna Soloist", "Soloist cache", "Soloist-Cache", "Caché de Soloist"),
+    ("Nieprawidłowy rozmiar pamięci podręcznej Soloist.", "Invalid Soloist cache size.", "Ungültige Soloist-Cache-Größe.", "Tamaño de caché de Soloist no válido."),
+    ("Ile miejsca na dysku może zająć pamięć podręczna Soloist. Nie jest to biblioteka offline; zmiana działa po ponownym uruchomieniu odtwarzacza.", "How much disk space Soloist's cache may use. This is not an offline library; the change applies when the player restarts.", "Wie viel Speicherplatz der Soloist-Cache nutzen darf. Dies ist keine Offline-Bibliothek; die Änderung gilt nach einem Neustart des Players.", "Cuánto espacio puede usar la caché de Soloist. No es una biblioteca sin conexión; el cambio se aplica al reiniciar el reproductor."),
     ("Informacje", "About", "Über", "Información"),
     ("Wersja", "Version", "Version", "Versión"),
     ("Licencja", "License", "Lizenz", "Licencia"),
@@ -337,10 +445,10 @@ const ROWS: &[(&str, &str, &str, &str)] = &[
     ("Język", "Language", "Sprache", "Idioma"),
     ("Silnik odtwarzania", "Playback engine", "Wiedergabe-Engine", "Motor de reproducción"),
     ("Aktywny: {}", "Active: {}", "Aktiv: {}", "Activo: {}"),
-    ("Soloist to oficjalny odtwarzacz Spotify bez interfejsu. Rustify uruchamia go w tle i nim steruje. Pobierz Soloist dla swojego systemu i wygeneruj klucz na developer.spotify.com/documentation/soloist.",
-     "Soloist is Spotify's official player without a user interface. Rustify runs it in the background and controls it. Download Soloist for your system and generate a key at developer.spotify.com/documentation/soloist.",
-     "Soloist ist Spotifys offizieller Player ohne Benutzeroberfläche. Rustify startet ihn im Hintergrund und steuert ihn. Lade Soloist für dein System herunter und erstelle einen Schlüssel auf developer.spotify.com/documentation/soloist.",
-     "Soloist es el reproductor oficial de Spotify sin interfaz. Rustify lo ejecuta en segundo plano y lo controla. Descarga Soloist para tu sistema y genera una clave en developer.spotify.com/documentation/soloist."),
+    ("Soloist to oficjalny odtwarzacz Spotify bez interfejsu. Oxytone uruchamia go w tle i nim steruje. Pobierz Soloist dla swojego systemu i wygeneruj klucz na developer.spotify.com/documentation/soloist.",
+     "Soloist is Spotify's official player without a user interface. Oxytone runs it in the background and controls it. Download Soloist for your system and generate a key at developer.spotify.com/documentation/soloist.",
+     "Soloist ist Spotifys offizieller Player ohne Benutzeroberfläche. Oxytone startet ihn im Hintergrund und steuert ihn. Lade Soloist für dein System herunter und erstelle einen Schlüssel auf developer.spotify.com/documentation/soloist.",
+     "Soloist es el reproductor oficial de Spotify sin interfaz. Oxytone lo ejecuta en segundo plano y lo controla. Descarga Soloist para tu sistema y genera una clave en developer.spotify.com/documentation/soloist."),
     ("Puste = wykryj automatycznie", "Empty = detect automatically", "Leer = automatisch erkennen", "Vacío = detectar automáticamente"),
     ("Ścieżka do programu Soloist", "Path to the Soloist program", "Pfad zum Soloist-Programm", "Ruta del programa Soloist"),
     ("Klucz API Soloist (zostaw puste, aby nie zmieniać)", "Soloist API key (leave empty to keep the current one)", "Soloist-API-Schlüssel (leer lassen, um ihn zu behalten)", "Clave API de Soloist (déjala vacía para no cambiarla)"),
@@ -348,19 +456,19 @@ const ROWS: &[(&str, &str, &str, &str)] = &[
     ("Klucz API: brak", "API key: missing", "API-Schlüssel: fehlt", "Clave API: no configurada"),
     ("Zapisz i uruchom", "Save & start", "Speichern & starten", "Guardar e iniciar"),
     ("Uruchamiam Soloist…", "Starting Soloist…", "Soloist wird gestartet…", "Iniciando Soloist…"),
-    ("Pierwsze uruchomienie: otwórz Spotify na telefonie lub innym urządzeniu w tej samej sieci, kliknij ikonę urządzeń i wybierz „Rustify”. Sesja zostanie zapamiętana.",
-     "First run: open Spotify on your phone or another device on the same network, tap the devices icon and choose “Rustify”. The session is remembered.",
-     "Erster Start: Öffne Spotify auf dem Handy oder einem anderen Gerät im selben Netzwerk, tippe auf das Geräte-Symbol und wähle „Rustify“. Die Sitzung wird gespeichert.",
-     "Primera vez: abre Spotify en tu móvil u otro dispositivo de la misma red, toca el icono de dispositivos y elige «Rustify». La sesión se recordará."),
+    ("Pierwsze uruchomienie: otwórz Spotify na telefonie lub innym urządzeniu w tej samej sieci, kliknij ikonę urządzeń i wybierz „Oxytone”. Sesja zostanie zapamiętana.",
+     "First run: open Spotify on your phone or another device on the same network, tap the devices icon and choose “Oxytone”. The session is remembered.",
+     "Erster Start: Öffne Spotify auf dem Handy oder einem anderen Gerät im selben Netzwerk, tippe auf das Geräte-Symbol und wähle „Oxytone“. Die Sitzung wird gespeichert.",
+     "Primera vez: abre Spotify en tu móvil u otro dispositivo de la misma red, toca el icono de dispositivos y elige «Oxytone». La sesión se recordará."),
     // ---- engine / backend messages
     ("Odtwarzacz nie jest uruchomiony", "The player is not running", "Der Player läuft nicht", "El reproductor no está en marcha"),
     ("Łączenie z Soloist…", "Connecting to Soloist…", "Verbinde mit Soloist…", "Conectando con Soloist…"),
     ("Spotify Soloist – gotowy", "Spotify Soloist – ready", "Spotify Soloist – bereit", "Spotify Soloist – listo"),
-    ("Sparuj jednorazowo: otwórz Spotify (telefon lub PC w tej samej sieci), kliknij ikonę urządzeń i wybierz „Rustify”",
-     "Pair once: open Spotify (phone or PC on the same network), tap the devices icon and choose “Rustify”",
-     "Einmalig koppeln: Öffne Spotify (Handy oder PC im selben Netzwerk), tippe auf das Geräte-Symbol und wähle „Rustify“",
-     "Vincula una vez: abre Spotify (móvil o PC en la misma red), toca el icono de dispositivos y elige «Rustify»"),
-    ("Najpierw sparuj Soloist: w aplikacji Spotify wybierz urządzenie „Rustify”", "Pair Soloist first: choose the “Rustify” device in the Spotify app", "Koppel zuerst Soloist: Wähle in der Spotify-App das Gerät „Rustify“", "Primero vincula Soloist: elige el dispositivo «Rustify» en la app de Spotify"),
+    ("Sparuj jednorazowo: otwórz Spotify (telefon lub PC w tej samej sieci), kliknij ikonę urządzeń i wybierz „Oxytone”",
+     "Pair once: open Spotify (phone or PC on the same network), tap the devices icon and choose “Oxytone”",
+     "Einmalig koppeln: Öffne Spotify (Handy oder PC im selben Netzwerk), tippe auf das Geräte-Symbol und wähle „Oxytone“",
+     "Vincula una vez: abre Spotify (móvil o PC en la misma red), toca el icono de dispositivos y elige «Oxytone»"),
+    ("Najpierw sparuj Soloist: w aplikacji Spotify wybierz urządzenie „Oxytone”", "Pair Soloist first: choose the “Oxytone” device in the Spotify app", "Koppel zuerst Soloist: Wähle in der Spotify-App das Gerät „Oxytone“", "Primero vincula Soloist: elige el dispositivo «Oxytone» en la app de Spotify"),
     ("Odtwarzacz nie jest gotowy – sprawdź Ustawienia", "The player is not ready – check Settings", "Der Player ist nicht bereit – prüfe die Einstellungen", "El reproductor no está listo – revisa los Ajustes"),
     ("Odtwarzacz się zamknął – uruchamiam ponownie…", "The player closed – restarting…", "Der Player wurde beendet – starte neu…", "El reproductor se cerró – reiniciando…"),
     ("{} – sprawdź Ustawienia", "{} – check Settings", "{} – prüfe die Einstellungen", "{} – revisa los Ajustes"),
@@ -416,6 +524,68 @@ const ROWS: &[(&str, &str, &str, &str)] = &[
     ("Spotify odrzucił logowanie: {}", "Spotify rejected the login: {}", "Spotify hat die Anmeldung abgelehnt: {}", "Spotify rechazó el inicio de sesión: {}"),
     ("nieprawidłowy parametr state w przekierowaniu", "invalid state parameter in the redirect", "ungültiger state-Parameter in der Weiterleitung", "parámetro state no válido en la redirección"),
     ("Spotify ogranicza zapytania (429), spróbuj za {} s", "Spotify is rate limiting (429), try again in {} s", "Spotify begrenzt Anfragen (429), versuche es in {} s erneut", "Spotify está limitando las peticiones (429), inténtalo en {} s"),
+    // ---- built-in player
+    ("Odtwarzanie muzyki", "Music playback", "Musikwiedergabe", "Reproducción de música"),
+    ("Wbudowany", "Built-in", "Integriert", "Integrado"),
+    ("Soloist", "Soloist", "Soloist", "Soloist"),
+    ("Silnik Oxytone – nic nie trzeba instalować. Utwory są pobierane i odszyfrowywane w aplikacji.",
+     "Oxytone engine – nothing to install. Songs are fetched and decrypted inside the app.",
+     "Oxytone-Engine – nichts zu installieren. Titel werden in der App geladen und entschlüsselt.",
+     "Motor de Oxytone: no hay que instalar nada. Las canciones se descargan y descifran en la app."),
+    ("Opcjonalny zewnętrzny odtwarzacz Spotify. Wymaga ścieżki do programu i klucza API.",
+     "Optional external Spotify player. Requires the program path and an API key.",
+     "Optionaler externer Spotify-Player. Erfordert den Programmpfad und einen API-Schlüssel.",
+     "Reproductor externo opcional de Spotify. Requiere la ruta del programa y una clave API."),
+    ("Wbudowany odtwarzacz – gotowy", "Built-in player – ready", "Integrierter Player – bereit", "Reproductor integrado – listo"),
+    ("Jakość dźwięku", "Audio quality", "Klangqualität", "Calidad de audio"),
+    ("Wybierz jakość strumienia. Wyższe jakości mogą być niedostępne na darmowym koncie – wtedy odtwarzacz użyje najlepszej dostępnej.",
+     "Choose the stream quality. Higher qualities may be unavailable on a free account – the player then uses the best available one.",
+     "Wähle die Stream-Qualität. Höhere Qualitäten sind mit einem kostenlosen Konto eventuell nicht verfügbar – der Player nutzt dann die beste verfügbare.",
+     "Elige la calidad del stream. Las calidades más altas pueden no estar disponibles en una cuenta gratuita; el reproductor usará entonces la mejor disponible."),
+    ("Automatyczna", "Automatic", "Automatisch", "Automática"),
+    ("Bezstratna (FLAC)", "Lossless (FLAC)", "Verlustfrei (FLAC)", "Sin pérdida (FLAC)"),
+    ("Wysoka (320 kbps)", "High (320 kbps)", "Hoch (320 kbps)", "Alta (320 kbps)"),
+    ("Normalna (160 kbps)", "Normal (160 kbps)", "Normal (160 kbps)", "Normal (160 kbps)"),
+    ("Niska (96 kbps)", "Low (96 kbps)", "Niedrig (96 kbps)", "Baja (96 kbps)"),
+    ("Aktualny strumień: {}", "Current stream: {}", "Aktueller Stream: {}", "Stream actual: {}"),
+    ("Ustawienia Soloist", "Soloist settings", "Soloist-Einstellungen", "Ajustes de Soloist"),
+    ("Błąd dekodowania: {}", "Decoding error: {}", "Dekodierungsfehler: {}", "Error de decodificación: {}"),
+    ("Błąd odtwarzania: {}", "Playback error: {}", "Wiedergabefehler: {}", "Error de reproducción: {}"),
+    ("Błąd odtwarzacza audio: {}", "Audio player error: {}", "Audio-Player-Fehler: {}", "Error del reproductor de audio: {}"),
+    ("Urządzenie audio zostało odłączone – ponawiam odtwarzanie…", "The audio device was disconnected – retrying playback…", "Das Audiogerät wurde getrennt – Wiedergabe wird erneut versucht…", "El dispositivo de audio se desconectó; reintentando la reproducción…"),
+    ("Przenoszenie odtwarzania między urządzeniami wymaga silnika Soloist.", "Moving playback between devices requires the Soloist engine.", "Das Verschieben der Wiedergabe zwischen Geräten erfordert die Soloist-Engine.", "Mover la reproducción entre dispositivos requiere el motor Soloist."),
+    ("DJ mówi", "DJ is talking", "DJ spricht", "El DJ está hablando"),
+    ("Głos DJ-a", "DJ voice", "DJ-Stimme", "Voz del DJ"),
+    ("Niech DJ wybierze", "Let the DJ pick", "DJ wählen lassen", "Que elija el DJ"),
+    ("Zmień klimat", "Change the vibe", "Stimmung wechseln", "Cambiar de ambiente"),
+    ("Na antenie", "On air", "Auf Sendung", "En directo"),
+    ("Wstrzymane", "Paused", "Pausiert", "En pausa"),
+    ("Prośba wysłana", "Request sent", "Anfrage gesendet", "Petición enviada"),
+    ("DJ dobiera muzykę…", "DJ is choosing music…", "DJ sucht Musik aus…", "El DJ está eligiendo música…"),
+    ("Chwila, szukam czegoś dla Ciebie.", "One moment, finding something for you.", "Moment, ich suche etwas für dich.", "Un momento, busco algo para ti."),
+    ("Powiedz DJ-owi, na co masz ochotę.", "Tell the DJ what you're in the mood for.", "Sag dem DJ, worauf du Lust hast.", "Dile al DJ qué te apetece."),
+    ("Ułoży set, zapowie go głosem i będzie dobierał kolejne utwory, dopóki go nie zatrzymasz.", "It builds a set, introduces it out loud and keeps picking songs until you stop it.", "Er stellt ein Set zusammen, moderiert es und sucht weiter Songs aus, bis du ihn stoppst.", "Prepara una sesión, la presenta con su voz y sigue eligiendo canciones hasta que lo pares."),
+    ("Na co masz ochotę?", "What are you in the mood for?", "Worauf hast du Lust?", "¿Qué te apetece?"),
+    ("Wyślij", "Send", "Senden", "Enviar"),
+    ("{} / 500", "{} / 500", "{} / 500", "{} / 500"),
+    ("Poproś DJ-a: „{}”", "Ask the DJ: “{}”", "DJ fragen: „{}“", "Pedir al DJ: «{}»"),
+    ("Synthwave na późną noc", "Late night synthwave", "Synthwave für die späte Nacht", "Synthwave para la madrugada"),
+    ("Melodyjne techno na poranny trening", "Melodic techno for a morning workout", "Melodic Techno fürs Morgentraining", "Techno melódico para entrenar por la mañana"),
+    ("Moje dawne ulubione", "Play my old favorites", "Meine alten Lieblingssongs", "Mis favoritas de antes"),
+    ("Nowi artyści, którzy mi się spodobają", "Find new artists I might like", "Neue Künstler, die mir gefallen könnten", "Artistas nuevos que me puedan gustar"),
+    ("Spokojny jazz do gotowania", "Chill jazz for cooking", "Entspannter Jazz zum Kochen", "Jazz tranquilo para cocinar"),
+    ("Twój set jest gotowy.", "Your set is ready.", "Dein Set ist fertig.", "Tu sesión está lista."),
+    ("Części zapowiedzi nie udało się pobrać. Muzyka gra dalej.", "Some DJ speech is unavailable. The music goes on.", "Ein Teil der Ansagen fehlt. Die Musik läuft weiter.", "Faltan algunas locuciones del DJ. La música sigue."),
+    ("DJ sam układa kolejność utworów.", "The DJ decides the order of songs.", "Der DJ bestimmt die Reihenfolge der Songs.", "El DJ decide el orden de las canciones."),
+    ("Wpisz prośbę, do 500 znaków.", "Type a request of up to 500 characters.", "Gib eine Anfrage mit bis zu 500 Zeichen ein.", "Escribe una petición de hasta 500 caracteres."),
+    ("Prośby do DJ-a działają z wbudowanym silnikiem. Zmienisz go w Ustawieniach.", "Requests to the DJ need the built-in engine. You can switch to it in Settings.", "Anfragen an den DJ brauchen die integrierte Engine. Du kannst sie in den Einstellungen wählen.", "Las peticiones al DJ necesitan el motor integrado. Puedes cambiarlo en Ajustes."),
+    ("DJ nie odpowiedział na czas. Spróbuj ponownie.", "The DJ took too long to answer. Try again.", "Der DJ hat nicht rechtzeitig geantwortet. Versuch es noch einmal.", "El DJ tardó demasiado en responder. Inténtalo de nuevo."),
+    ("DJ jest niedostępny na tym koncie lub w tym kraju.", "The DJ is unavailable for this account or country.", "Der DJ ist für dieses Konto oder Land nicht verfügbar.", "El DJ no está disponible para esta cuenta o país."),
+    ("Nie udało się połączyć z DJ-em. Spróbuj ponownie.", "Couldn't reach the DJ. Try again.", "Der DJ ist nicht erreichbar. Versuch es noch einmal.", "No se pudo contactar con el DJ. Inténtalo de nuevo."),
+    ("DJ nie znalazł utworów. Spróbuj innej prośby.", "The DJ found no songs. Try another request.", "Der DJ hat keine Songs gefunden. Versuch eine andere Anfrage.", "El DJ no encontró canciones. Prueba con otra petición."),
+    ("Nie udało się wczytać utworów DJ-a. Spróbuj ponownie.", "Couldn't load the DJ's songs. Try again.", "Die Songs des DJs konnten nicht geladen werden. Versuch es noch einmal.", "No se pudieron cargar las canciones del DJ. Inténtalo de nuevo."),
+    ("DJ nie ma teraz kolejnego setu.", "The DJ has no further set right now.", "Der DJ hat gerade kein weiteres Set.", "El DJ no tiene otra sesión por ahora."),
+    ("Spotify nie włączył próśb do DJ-a na tym koncie.", "Spotify hasn't enabled DJ requests for this account.", "Spotify hat DJ-Anfragen für dieses Konto nicht freigeschaltet.", "Spotify no ha activado las peticiones al DJ en esta cuenta."),
 ];
 
 #[cfg(test)]
@@ -433,10 +603,53 @@ mod tests {
     }
 
     #[test]
+    fn catalog_has_no_unicode_replacement_characters() {
+        for (key, row) in table() {
+            for text in [*key, row.0, row.1, row.2, row.3] {
+                assert!(!text.contains('\u{fffd}'), "invalid catalog text: {text:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn literal_translation_calls_have_catalog_entries() {
+        let count = table()["{} odtw."];
+        assert_eq!([count.0, count.1, count.2, count.3],
+            ["{} odtw.", "{} plays", "{} Wiedergaben", "{} reproducciones"]);
+        let startup = table()["Uruchamianie Soloist…"];
+        assert_eq!([startup.0, startup.1, startup.2, startup.3],
+            ["Uruchamianie Soloist…", "Starting Soloist…", "Soloist wird gestartet…", "Iniciando Soloist…"]);
+    }
+
+    #[test]
+    fn every_supported_language_has_nonempty_translations() {
+        for (key, en, de, es) in ROWS {
+            for (language, text) in [("en", *en), ("de", *de), ("es", *es)] {
+                assert!(!text.trim().is_empty(), "empty {language} translation for {key:?}");
+                assert_eq!(
+                    text.matches("{}").count(),
+                    key.matches("{}").count(),
+                    "placeholder mismatch in {language} for {key:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn trf_inserts_values() {
         set(Lang::En);
         assert_eq!(trf("{} utworów", &[&12]), "12 songs");
         set(Lang::Pl);
         assert_eq!(trf("{} utworów", &[&12]), "12 utworów");
+        for (lang, expected) in [
+            (Lang::En, "1 h 5 min"),
+            (Lang::Pl, "1 godz. 5 min"),
+            (Lang::De, "1 Std. 5 Min."),
+            (Lang::Es, "1 h 5 min"),
+        ] {
+            set(lang);
+            assert_eq!(trf("{} godz. {} min", &[&1, &5]), expected);
+        }
+        set(Lang::En);
     }
 }

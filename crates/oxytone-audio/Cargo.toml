@@ -1,0 +1,18 @@
+[package]
+name = "oxytone-audio"
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+lewton = "0.10"
+cpal = "0.18"
+claxon = "0.4"
+symphonia = { version = "0.5.4", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+futures = "0.3"
+pulseaudio = "0.3"

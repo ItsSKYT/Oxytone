@@ -1,6 +1,6 @@
 [package]
-name = "rustify"
-version = "0.2.0"
+name = "oxytone"
+version = "0.3.0"
 edition = "2024"
 description = "Lightweight Spotify desktop client in Rust + GPUI"
 license = "GPL-3.0-or-later"
@@ -24,9 +24,14 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 smallvec = "1"
 sha2 = "0.10"
 base64 = "0.22"
+flate2 = "1"
+oxytone-audio = { path = "crates/oxytone-audio" }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Security", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Security", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 souvlaki = { version = "0.9", default-features = false, features = ["use_zbus"] }
@@ -45,3 +50,5 @@ protobuf-codegen = "=3.7.2"
 [patch.crates-io]
 # Linux build fix for a GPUI dependency, see patches/README.md
 xattr = { path = "patches/xattr" }
+# Vorbis decoder without the end-of-packet clamp that cuts quiet peaks, see vendor/symphonia-codec-vorbis
+symphonia-codec-vorbis = { path = "vendor/symphonia-codec-vorbis" }

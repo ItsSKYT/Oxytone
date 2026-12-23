@@ -80,9 +80,103 @@ pub struct PlaybackState {
     pub shuffle_mode: u8,
     /// Ids of tracks smart shuffle added as recommendations.
     pub recommended: Vec<Str>,
+    /// Selected streaming format label for the built-in engine (e.g. "FLAC 16-bit • 44.1 kHz").
+    pub format: Option<Str>,
+    pub sleep: Sleep,
+    /// A–B repeat points in ms.
+    pub ab: (Option<u32>, Option<u32>),
 }
 
-/// Spotify's AI DJ is a per-user playlist that only Spotify's player can play.
+/// Sleep timer.
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
+pub enum Sleep {
+    #[default]
+    Off,
+    EndOfTrack,
+    At(std::time::Instant),
+}
+
+/// User preferences edited in the UI and stored by the backend.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct Prefs {
+    pub theme: String,
+    /// Colour the app after the current cover.
+    pub cover_accent: bool,
+    pub eq_on: bool,
+    pub eq_gains: [f32; 12],
+    pub effect: usize,
+    /// Audio output id; None = system default.
+    pub output: Option<String>,
+    /// Ask LRCLIB when Spotify has no lyrics.
+    pub lrclib: bool,
+    pub discord_id: String,
+    pub local_dir: Option<String>,
+    /// Keep local listening statistics.
+    pub stats: bool,
+    pub show_library: bool,
+    pub show_deck: bool,
+    /// Let the DJ talk between songs.
+    pub dj_voice: bool,
+    pub connect_receiver: bool,
+}
+
+impl Default for Prefs {
+    fn default() -> Self {
+        Self {
+            theme: "indigo".into(),
+            cover_accent: false,
+            eq_on: false,
+            eq_gains: [0.; 12],
+            effect: 0,
+            output: None,
+            lrclib: true,
+            discord_id: String::new(),
+            local_dir: None,
+            stats: true,
+            show_library: true,
+            show_deck: true,
+            dj_voice: true,
+            connect_receiver: false,
+        }
+    }
+}
+
+/// Files from the user's own folder use `local:<path>` as URI.
+pub const LOCAL: &str = "local:";
+/// Lines spoken by the DJ, queued between its songs.
+pub const CLIP: &str = "oxytone:dj:";
+
+impl Track {
+    /// Not a Spotify item: the user's own file or the DJ's voice.
+    pub fn is_local(&self) -> bool {
+        self.uri.starts_with(LOCAL) || self.is_clip()
+    }
+
+    pub fn is_clip(&self) -> bool {
+        self.uri.starts_with(CLIP)
+    }
+}
+
+/// What the DJ page shows, oldest line first.
+#[derive(Clone, Debug, Default)]
+pub struct DjView {
+    /// A set is being prepared.
+    pub busy: bool,
+    pub feed: Vec<DjLine>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum DjLine {
+    /// The user's request.
+    You(Str),
+    /// Spoken by the DJ.
+    Voice(Str),
+    Note(Str),
+    Error(Str),
+}
+
+/// Spotify's AI DJ is a per-user playlist.
 pub const DJ_PLAYLIST_ID: &str = "37i9dQZF1EYkqdzj48dyYq";
 pub const DJ_URI: &str = "spotify:playlist:37i9dQZF1EYkqdzj48dyYq";
 
@@ -104,6 +198,12 @@ pub enum Route {
     Lyrics,
     /// Spotify's AI DJ.
     Dj,
+    /// Equalizer, effects and output device.
+    Sound,
+    /// Listening statistics (kept on this computer only).
+    Stats,
+    /// Audio files from a folder on this computer.
+    Local,
 }
 
 /// Lyrics as returned by Spotify for a track (displayed in-app only).

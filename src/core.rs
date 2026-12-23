@@ -1,6 +1,6 @@
-//! Rustify's own Spotify core.
+//! Oxytone's own Spotify core.
 //!
-//! Replaces librespot-core for everything Rustify needs (playback is done by Spotify Soloist):
+//! Replaces librespot-core for everything Oxytone needs (playback is done by Spotify Soloist):
 //! * OAuth 2.0 authorization-code login with PKCE (browser + local redirect listener),
 //! * access-token refresh,
 //! * an HTTP client for Spotify's internal API ("spclient") with a global concurrency limit,
@@ -27,6 +27,8 @@ pub const REDIRECT_URI: &str = "http://127.0.0.1:8898/login";
 const SPCLIENT: &str = "https://spclient.wg.spotify.com";
 const ACCOUNTS: &str = "https://accounts.spotify.com";
 const USER_AGENT: &str = "Spotify/127700358 Win32_x86_64/0 (PC desktop)";
+/// Virtual "Liked Songs" playlist; its owner is whoever is signed in.
+const LIKED_SONGS: &str = "37i9dQZF1F5p3rmiWPIYgZ";
 /// Max parallel requests to Spotify; more than this triggers "resource exhausted".
 const MAX_PARALLEL: usize = 6;
 
@@ -49,9 +51,9 @@ pub const SCOPES: &[&str] = &[
     "user-read-currently-playing",
 ];
 
-const LOGIN_DONE_HTML: &str = r#"<!doctype html><html><head><meta charset="utf-8"><title>Rustify</title></head>
+const LOGIN_DONE_HTML: &str = r#"<!doctype html><html><head><meta charset="utf-8"><title>Oxytone</title></head>
 <body style="background:#121212;color:#fff;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">
-<div style="text-align:center"><h1>Zalogowano ✔</h1><p>Możesz zamknąć tę kartę i wrócić do Rustify.</p></div></body></html>"#;
+<div style="text-align:center"><h1>Zalogowano ✔</h1><p>Możesz zamknąć tę kartę i wrócić do Oxytone.</p></div></body></html>"#;
 
 #[derive(Deserialize)]
 struct TokenResponse {
@@ -105,9 +107,16 @@ impl Core {
             display_name: String::new(),
             country: local_country(),
         };
+        // A cached name can belong to an account used earlier: every library request would then be
+        // refused with 403, so it is checked against the token first.
         core.username = match known_username.filter(|u| !u.is_empty()) {
-            Some(u) => u,
-            None => core.username_from_web_api().await?,
+            Some(u) if core.owns_library(&u).await => u,
+            other => {
+                if other.is_some() {
+                    log::warn!("the saved username belongs to another account, looking it up again");
+                }
+                core.lookup_username().await?
+            }
         };
         core.display_name = core.display_name_of(&core.username).await.unwrap_or_else(|_| core.username.clone());
         Ok(Arc::new(core))
@@ -188,7 +197,7 @@ impl Core {
         Ok(t.access.clone())
     }
 
-    async fn force_refresh(&self) {
+    pub(crate) async fn force_refresh(&self) {
         self.token.lock().await.expires_at = Instant::now();
     }
 
@@ -291,8 +300,33 @@ impl Core {
         Ok(v.get("name").and_then(|n| n.as_str()).filter(|n| !n.is_empty()).unwrap_or(user).to_string())
     }
 
-    /// The internal profile endpoint only answers "me", so the canonical username comes from the
-    /// public Web API once (it is rate-limited, hence the patient retries) and is cached afterwards.
+    /// Whether the signed-in account may read this user's library. Only a clear refusal counts as
+    /// "no": network trouble says nothing about the name.
+    async fn owns_library(&self, user: &str) -> bool {
+        let path = format!("/playlist/v2/user/{}/rootlist?decorate=revision&from=0&length=1", urlencode(user));
+        match self.get_protobuf(&path).await {
+            Ok(_) => true,
+            Err(e) => !e.to_string().starts_with("HTTP 403"),
+        }
+    }
+
+    /// Canonical username of the signed-in account: the owner of its Liked Songs playlist, or the
+    /// (heavily rate-limited) Web API when that does not give a name that works.
+    async fn lookup_username(&self) -> Result<String> {
+        match self.liked_songs_owner().await {
+            Ok(u) if !u.is_empty() && self.owns_library(&u).await => return Ok(u),
+            Ok(_) => log::info!("Liked Songs did not name the account, asking the Web API"),
+            Err(e) => log::info!("Liked Songs owner unavailable ({e}), asking the Web API"),
+        }
+        self.username_from_web_api().await
+    }
+
+    async fn liked_songs_owner(&self) -> Result<String> {
+        let v = self.get_json(&format!("/playlist/v2/playlist/{LIKED_SONGS}?format=json")).await?;
+        Ok(v.get("ownerUsername").and_then(|u| u.as_str()).unwrap_or_default().to_string())
+    }
+
+    /// The public Web API is rate-limited, hence the patient retries.
     async fn username_from_web_api(&self) -> Result<String> {
         #[derive(Deserialize)]
         struct Me {

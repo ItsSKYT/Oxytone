@@ -45,7 +45,7 @@ pub fn spawn(cmd: UnboundedSender<Cmd>) {
     };
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetMessageW, MSG, WM_HOTKEY};
 
-    let _ = std::thread::Builder::new().name("rustify-mediakeys".into()).spawn(move || {
+    let _ = std::thread::Builder::new().name("oxytone-mediakeys".into()).spawn(move || {
         let keys = [
             (1, VK_MEDIA_PLAY_PAUSE),
             (2, VK_MEDIA_NEXT_TRACK),
@@ -96,8 +96,8 @@ pub fn spawn(cmd: UnboundedSender<Cmd>) {
 
     let (tx, rx) = std::sync::mpsc::channel::<NowPlaying>();
     let _ = MPRIS.set(tx);
-    let _ = std::thread::Builder::new().name("rustify-mpris".into()).spawn(move || {
-        let config = PlatformConfig { dbus_name: "rustify", display_name: "Rustify", hwnd: None };
+    let _ = std::thread::Builder::new().name("oxytone-mpris".into()).spawn(move || {
+        let config = PlatformConfig { dbus_name: "oxytone", display_name: "Oxytone", hwnd: None };
         let mut controls = match MediaControls::new(config) {
             Ok(c) => c,
             Err(e) => {

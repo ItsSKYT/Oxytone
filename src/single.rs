@@ -1,6 +1,6 @@
 //! Process helpers: single-instance guard and cleanup of an orphaned Soloist.
 
-/// Returns false if another Rustify is already running (its window is brought to front).
+/// Returns false if another Oxytone is already running (its window is brought to front).
 /// The mutex handle is intentionally leaked so it lives as long as the process.
 #[cfg(windows)]
 pub fn acquire_single_instance() -> bool {
@@ -8,7 +8,7 @@ pub fn acquire_single_instance() -> bool {
     use windows_sys::Win32::System::Threading::CreateMutexW;
     use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, SW_RESTORE, SetForegroundWindow, ShowWindow};
 
-    let name = wide("Local\\Rustify.SingleInstance");
+    let name = wide("Local\\Oxytone.SingleInstance");
     let handle = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
     if handle.is_null() {
         return true; // can't tell; don't block startup
@@ -16,7 +16,7 @@ pub fn acquire_single_instance() -> bool {
     if unsafe { GetLastError() } != ERROR_ALREADY_EXISTS {
         return true;
     }
-    let title = wide("Rustify");
+    let title = wide("Oxytone");
     let hwnd = unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) };
     if !hwnd.is_null() {
         unsafe {
@@ -28,12 +28,12 @@ pub fn acquire_single_instance() -> bool {
 }
 
 /// Linux/macOS: an exclusive lock on a file in the cache dir. The file handle is leaked so the
-/// lock lives as long as the process; the OS releases it automatically if Rustify crashes.
+/// lock lives as long as the process; the OS releases it automatically if Oxytone crashes.
 #[cfg(not(windows))]
 pub fn acquire_single_instance() -> bool {
-    let Some(dir) = dirs::cache_dir().map(|d| d.join("rustify")) else { return true };
+    let dir = crate::platform::data_dir();
     let _ = std::fs::create_dir_all(&dir);
-    let Ok(file) = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(dir.join("rustify.lock"))
+    let Ok(file) = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(dir.join("oxytone.lock"))
     else {
         return true;
     };
@@ -47,7 +47,7 @@ pub fn acquire_single_instance() -> bool {
     }
 }
 
-/// Kills a soloist.exe left behind by a previous Rustify (e.g. after a crash or a forced kill),
+/// Kills a soloist.exe left behind by a previous Oxytone (e.g. after a crash or a forced kill),
 /// identified by the pid file Soloist writes into its data dir. Only a process whose image is
 /// `soloist.exe` is terminated, so a recycled pid never hits an unrelated program.
 #[cfg(windows)]

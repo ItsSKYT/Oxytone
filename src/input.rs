@@ -6,7 +6,7 @@ use gpui::{
     App, Bounds, ClipboardItem, Context, CursorStyle, ElementId, ElementInputHandler, Entity,
     EntityInputHandler, EventEmitter, FocusHandle, Focusable, GlobalElementId, KeyBinding, LayoutId,
     MouseButton, MouseDownEvent, PaintQuad, Pixels, ShapedLine, SharedString, Style, TextRun,
-    UTF16Selection, Window, actions, div, fill, hsla, point, prelude::*, px, relative, rgb, size,
+    UTF16Selection, Window, actions, div, fill, point, prelude::*, px, relative, size,
 };
 
 actions!(
@@ -385,7 +385,7 @@ impl gpui::Element for TextElement {
         let sel = input.to_display(input.selected_range.start)..input.to_display(input.selected_range.end);
         let style = window.text_style();
         let (text, color) = if content.is_empty() {
-            (input.placeholder.clone(), hsla(0., 0., 1., 0.45))
+            (input.placeholder.clone(), crate::theme::c(crate::theme::SUB))
         } else {
             (input.display_text(), style.color)
         };
@@ -406,7 +406,7 @@ impl gpui::Element for TextElement {
                 None,
                 Some(fill(
                     Bounds::new(point(bounds.left() + x, bounds.top()), size(px(1.5), bounds.size.height)),
-                    rgb(0xffffff),
+                    crate::theme::c(crate::theme::ACCENT),
                 )),
             )
         } else {
@@ -416,7 +416,7 @@ impl gpui::Element for TextElement {
                         point(bounds.left() + line.x_for_index(sel.start), bounds.top()),
                         point(bounds.left() + line.x_for_index(sel.end), bounds.bottom()),
                     ),
-                    hsla(0.06, 0.8, 0.55, 0.45),
+                    crate::theme::c(crate::theme::ACCENT).opacity(0.35),
                 )),
                 None,
             )
@@ -458,6 +458,8 @@ impl Render for TextInput {
         div()
             .flex()
             .flex_1()
+            .min_w_0()
+            .overflow_hidden()
             .key_context("TextInput")
             .track_focus(&self.focus_handle)
             .cursor(CursorStyle::IBeam)

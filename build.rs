@@ -1,5 +1,5 @@
 fn main() {
-    println!("cargo:rerun-if-changed=assets/rustify.ico");
+    println!("cargo:rerun-if-changed=assets/oxytone.ico");
     println!("cargo:rerun-if-changed=proto");
 
     // Spotify's protobuf schemas (vendored from librespot, MIT – see proto/LICENSE-librespot).
@@ -16,6 +16,7 @@ fn main() {
             "proto/lens-model.proto",
             "proto/signal-model.proto",
             "proto/restrictions.proto",
+            "proto/connect_wire.proto",
         ])
         .cargo_out_dir("proto")
         .run_from_script();
@@ -24,9 +25,9 @@ fn main() {
     {
         // Resource ID 1: GPUI loads the window/taskbar icon from it.
         let mut res = winresource::WindowsResource::new();
-        res.set_icon_with_id("assets/rustify.ico", "1");
-        res.set("FileDescription", "Rustify");
-        res.set("ProductName", "Rustify");
+        res.set_icon_with_id("assets/oxytone.ico", "1");
+        res.set("FileDescription", "Oxytone");
+        res.set("ProductName", "Oxytone");
         if let Err(e) = res.compile() {
             println!("cargo:warning=icon resource not embedded: {e}");
         }

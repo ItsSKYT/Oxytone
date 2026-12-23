@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Oxytone version
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows, Linux, macOS]
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Playback engine
+      options: [Built-in, Soloist, Not about playback]
+  - type: textarea
+    id: log
+    attributes:
+      label: End of oxytone.log
+      description: Remove your username first. Never paste settings.json, it contains your login.
+      render: text

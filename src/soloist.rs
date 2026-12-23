@@ -1,6 +1,9 @@
 //! Playback engine backed by Spotify Soloist (official headless Spotify Connect client).
-//! Rustify starts `soloist.exe` as a hidden child process and drives it through its
+//! Oxytone starts `soloist.exe` as a hidden child process and drives it through its
 //! local WebSocket API (JSON frames). Docs: developer.spotify.com/documentation/soloist
+//! The supported local interface contains playback and queue commands, but no
+//! play-history/scrobble submission command. Playback events are therefore used
+//! for local history only; they are never reported back to Spotify by this module.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -25,11 +28,11 @@ pub enum SoloEvent {
 
 pub struct Soloist {
     tx: mpsc::UnboundedSender<String>,
-    _child: Child,
+    _child: Option<Child>,
 }
 
 impl Soloist {
-    /// Locates Soloist: explicit path, then <cache dir>/rustify/soloist, then next to the Rustify binary.
+    /// Locates Soloist: explicit path, then <cache dir>/oxytone/soloist, then next to the Oxytone binary.
     pub fn find_exe(configured: Option<&str>) -> Option<PathBuf> {
         let mut candidates: Vec<PathBuf> = Vec::new();
         if let Some(p) = configured.filter(|p| !p.trim().is_empty()) {
@@ -41,6 +44,8 @@ impl Soloist {
             }
         }
         if let Some(d) = dirs::cache_dir() {
+            candidates.push(crate::platform::data_dir().join("soloist").join(crate::platform::SOLOIST_EXE));
+            // Installed for the app under its old name.
             candidates.push(d.join("rustify").join("soloist").join(crate::platform::SOLOIST_EXE));
         }
         if let Ok(exe) = std::env::current_exe() {
@@ -65,7 +70,7 @@ impl Soloist {
         std::fs::create_dir_all(&data)?;
         std::fs::create_dir_all(&cache)?;
         // Stale runtime files from a previous crash would point at a dead port.
-        // A soloist.exe left over from a crashed/killed Rustify keeps the data dir locked.
+        // A soloist.exe left over from a crashed/killed Oxytone keeps the data dir locked.
         crate::single::kill_stale_soloist(&data);
         let _ = std::fs::remove_file(data.join("ws.port"));
 
@@ -75,7 +80,7 @@ impl Soloist {
 
         let mut cmd = Command::new(exe);
         cmd.arg("--device-name")
-            .arg("Rustify")
+            .arg("Oxytone")
             .arg("--api-key")
             .arg(api_key)
             .arg("--data-dir")
@@ -95,7 +100,7 @@ impl Soloist {
         #[cfg(windows)]
         cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         let mut child = cmd.spawn().map_err(|e| anyhow!("{}", crate::i18n::trf("Nie można uruchomić {}: {}", &[&exe.display(), &e])))?;
-        events(SoloEvent::Status("Uruchamianie Soloist…".into()));
+        events(SoloEvent::Status(crate::i18n::tr("Uruchamianie Soloist…").into()));
 
         // Keep the last stderr lines for error reporting (never contains the key).
         let stderr_tail = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
@@ -162,7 +167,13 @@ impl Soloist {
             ev2(SoloEvent::Closed(crate::i18n::tr("Połączenie z Soloist zostało zamknięte").into()));
         });
         events(SoloEvent::Status(crate::i18n::tr("Soloist połączony").into()));
-        Ok(Self { tx, _child: child })
+        Ok(Self { tx, _child: Some(child) })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn mock() -> (Self, mpsc::UnboundedReceiver<String>) {
+        let (tx, rx) = mpsc::unbounded_channel();
+        (Self { tx, _child: None }, rx)
     }
 
     fn cmd(&self, v: Value) {
@@ -305,4 +316,33 @@ pub fn entity_track(e: &Value) -> Option<crate::model::Track> {
         image,
         explicit,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    async fn next(rx: &mut mpsc::UnboundedReceiver<String>) -> Value {
+        serde_json::from_str(&rx.recv().await.expect("mock command")).unwrap()
+    }
+
+    #[tokio::test]
+    async fn emits_supported_playlist_track_and_queue_commands() {
+        let (soloist, mut rx) = Soloist::mock();
+        soloist.play_uri("spotify:playlist:0123456789abcdefghijkl");
+        assert_eq!(
+            next(&mut rx).await,
+            json!({"type":"command","command":"play","uri":"spotify:playlist:0123456789abcdefghijkl"})
+        );
+        soloist.play_uri("spotify:track:0123456789abcdefghijkl");
+        assert_eq!(
+            next(&mut rx).await,
+            json!({"type":"command","command":"play","uri":"spotify:track:0123456789abcdefghijkl"})
+        );
+        soloist.add_to_queue("spotify:track:abcdefghijkl0123456789");
+        assert_eq!(
+            next(&mut rx).await,
+            json!({"type":"command","command":"add_to_queue","uri":"spotify:track:abcdefghijkl0123456789"})
+        );
+    }
 }

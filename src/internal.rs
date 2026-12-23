@@ -1,4 +1,4 @@
-//! Spotify's internal API (the one the official client uses), on top of Rustify's own core.
+//! Spotify's internal API (the one the official client uses), on top of Oxytone's own core.
 //! Library, playlists, albums, artists, podcasts, liked songs, search, radio and lyrics.
 //! Responses are protobuf (decoded with the generated types in `crate::proto`) or JSON.
 

@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Rustify
+Name=Oxytone
 GenericName=Music Player
 Comment=Lightweight Spotify client written in Rust
-Exec=rustify
-Icon=rustify
+Exec=oxytone
+Icon=oxytone
 Terminal=false
 Categories=Audio;Music;Player;AudioVideo;
 Keywords=spotify;music;player;
-StartupWMClass=rustify
+StartupWMClass=oxytone

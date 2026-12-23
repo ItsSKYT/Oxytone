@@ -167,7 +167,7 @@ pub async fn write_set(core: &Core, set: &str, uris: &[&str], add: bool) -> Resu
         }
         put_bytes(&mut req, 3, &item);
     }
-    put_str(&mut req, 4, &format!("rustify-{now}"));
+    put_str(&mut req, 4, &format!("oxytone-{now}"));
     core.request(reqwest::Method::POST, "/collection/v2/write", Some(CT), None, Some(req))
         .await
         .map_err(|e| anyhow!("collection write {set}: {e}"))?;
